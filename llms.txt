@@ -1,0 +1,37 @@
+# 31NS-Tech (삼일앤에스테크)
+
+> 31NS-Tech(삼일앤에스테크)는 경기도 광명시의 하드웨어 개발 회사입니다. RF·BLE·NFC 회로설계와 PCB 아트웍, 센서 · 아날로그 회로, 산업용 모터 제어, 임베디드 펌웨어, 시제품 제작 · 검증, KC · FCC · CE 인증 대응과 양산 연계까지 하드웨어 제품 개발을 맡습니다. 회로설계 · PCB 아트웍만 외주로 맡기거나, 하드웨어 개발 용역 전체를 맡길 수 있습니다.
+>
+> 31NS-Tech is an electronics design company in Gwangmyeong, Korea: RF, BLE and NFC circuits, PCB layout, sensors and analog front-ends, motor control, embedded firmware, prototypes, KC/FCC/CE certification support and production.
+
+- 대표: 김남석
+- 주소: 경기도 광명시 광명역로 28
+- 이메일: nskim@31ns.kr
+- 상담 문의: https://31ns.kr/#contact (한국어, English)
+
+## 개발 분야
+
+- 무선통신 · RF · BLE: 2.4GHz RF 송수신 · BLE 회로 설계(Nordic nRF52/53, TI CC26xx 등 멀티벤더 칩 · 모듈), VNA 임피던스 매칭, PA · LNA · 필터 조정, EMI · EMC 대응
+- NFC · RFID: 125kHz LF RFID + 13.56MHz HF NFC 듀얼 주파수 안테나 회로, 금속 장착 환경용 페라이트 차폐 안테나, 소형 NFC 모듈
+- 센서 · 아날로그 회로(Mixed-Signal · AFE): 센서 신호 증폭 · 필터링, 저잡음 측정 회로
+- 산업용 모터 제어: DC · BLDC · PMSM · 스텝 모터 구동, EtherCAT 다축 동기 제어
+- 인증 · 양산: KC · FCC · CE 인증 대응, DFM 검토, BOM 최적화, 양산 연계
+
+## 주요 페이지
+
+- [회사 소개 · 기술 역량 · 개발 과정](https://31ns.kr/): 개발 분야, 수행 사례, 개발 과정, 상담 문의
+- [2.4GHz BLE 무선 제품 개발](https://31ns.kr/2.4ghz.html): 멀티벤더 칩 · 모듈 검토, 회로 · 안테나 설계, VNA 튜닝, 인증 대응
+- [RF·BLE 실무 Q&A 50선](https://31ns.kr/rf-faq/): 안테나, BLE 저전력, 노이즈 · 신뢰성, 인증 · 규격, 양산에 대한 실무 질문과 답변
+- [개발 사례: 산업용 설비 예측진단 센서](https://31ns.kr/cases/industrial-iot/): 진동 · 경사 · 초음파 센서, RS-485 통신
+- [개발 사례: 스마트 골프클럽 그립 센서](https://31ns.kr/cases/golf-grip-sensor/): 8채널 그립 압력, 6축 모션, BLE, 24-bit ADC
+- [PCB 3D Builder](https://31ns.kr/pcb-viewer/): PADS ASC · 거버 · DXF로 부품이 붙은 PCB 3D STEP을 만드는 무료 Windows 프로그램
+- [PCB 3D Builder 사용 가이드](https://31ns.kr/pcb-viewer/guide/)
+
+## English
+
+- [Home: capabilities, case studies, contact](https://31ns.kr/en/)
+- [2.4GHz wireless product development](https://31ns.kr/en/2.4ghz.html)
+- [50 practical RF & BLE questions answered](https://31ns.kr/en/rf-faq/)
+- [Case study: industrial predictive maintenance sensor](https://31ns.kr/en/cases/industrial-iot/)
+- [Case study: smart golf club grip sensor](https://31ns.kr/en/cases/golf-grip-sensor/)
+- [PCB 3D Builder (free PCB to 3D STEP converter)](https://31ns.kr/en/pcb-viewer/)

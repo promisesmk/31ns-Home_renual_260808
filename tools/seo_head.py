@@ -73,23 +73,57 @@ def jsonld(obj):
     return '<script type="application/ld+json">' + json.dumps(obj, ensure_ascii=False) + '</script>'
 
 
-ORGANIZATION = {
-    '@type': 'Organization', '@id': ORG_ID, 'name': '31NS-Tech', 'alternateName': ['삼일앤에스테크', '31NS Tech'], 'url': f'{SITE}/',
-    'description': 'RF·BLE·NFC 회로설계, PCB 아트웍, 센서 · 모터 제어, 임베디드 펌웨어, 시제품과 KC·FCC·CE 인증 대응, 양산 연계까지 하드웨어 제품 개발',
-    'knowsAbout': ['회로설계', 'PCB 아트웍', 'RF 회로 설계', 'BLE 제품 개발', 'NFC 안테나', '안테나 매칭', '센서 AFE', '모터 제어', '임베디드 펌웨어', 'KC 인증', 'FCC 인증', 'CE 인증', 'PCB 3D STEP'],
-    'areaServed': 'KR',
-    'logo': f'{SITE}/assets/brand-logo.png', 'email': 'nskim@31ns.kr',
-    'address': {'@type': 'PostalAddress', 'streetAddress': '광명역로 28', 'addressLocality': '광명시',
-                'addressRegion': '경기도', 'addressCountry': 'KR'}
+# 외부 프로필 주소(링크드인 회사 페이지, 구글 비즈니스 프로필, 네이버 스마트플레이스 등). 만들면 여기에 추가 —
+# AI · 검색엔진이 "같은 회사"로 묶는 근거가 됩니다. 비어 있으면 sameAs를 넣지 않습니다.
+SAME_AS = []
+
+SERVICES = {  # 홈페이지 "기술 역량"과 같은 항목 (서비스 목록을 기계가 읽는 형식으로)
+    'ko': ['무선통신 · RF · BLE 회로설계', 'NFC · RFID 안테나 회로 설계', '센서 · 아날로그 회로(Mixed-Signal · AFE) 설계',
+           '산업용 모터 제어 회로 설계', 'PCB 아트웍', '임베디드 펌웨어 개발', '시제품 제작 · 검증', 'KC · FCC · CE 인증 대응 · 양산 지원'],
+    'en': ['RF and BLE wireless circuit design', 'NFC and RFID antenna circuit design', 'Sensor and analog front-end (mixed-signal) design',
+           'Industrial motor control circuit design', 'PCB layout', 'Embedded firmware development', 'Prototyping and verification',
+           'KC, FCC and CE certification support and production'],
 }
+
+
+def organization(lang):
+    ko = lang == 'ko'
+    org = {
+        '@type': 'Organization', '@id': ORG_ID, 'name': '31NS-Tech',
+        'alternateName': ['삼일앤에스테크', '31NS Tech', '31NS'], 'url': f'{SITE}/',
+        'description': ('RF·BLE·NFC 회로설계, PCB 아트웍, 센서 · 모터 제어, 임베디드 펌웨어, 시제품과 KC·FCC·CE 인증 대응, 양산 연계까지 하드웨어 제품 개발'
+                        if ko else 'Electronics design company in Korea: RF, BLE and NFC circuits, PCB layout, sensors, motor control, embedded firmware, '
+                                   'prototypes, KC/FCC/CE certification support and production.'),
+        'knowsAbout': (['회로설계', 'PCB 아트웍', 'RF 회로 설계', 'BLE 제품 개발', 'NFC 안테나', '안테나 매칭', '센서 AFE', '모터 제어',
+                        '임베디드 펌웨어', 'KC 인증', 'FCC 인증', 'CE 인증', 'PCB 3D STEP'] if ko else
+                       ['Circuit design', 'PCB layout', 'RF circuit design', 'BLE product development', 'NFC antenna', 'Antenna matching',
+                        'Sensor AFE', 'Motor control', 'Embedded firmware', 'KC certification', 'FCC certification', 'CE certification', 'PCB 3D STEP']),
+        'areaServed': 'KR',
+        'logo': f'{SITE}/assets/brand-logo.png', 'image': OG_IMAGE, 'email': 'nskim@31ns.kr',
+        'founder': {'@type': 'Person', 'name': '김남석' if ko else 'Namsuk Kim', 'jobTitle': '대표' if ko else 'CEO'},
+        'contactPoint': {'@type': 'ContactPoint', 'contactType': 'sales', 'email': 'nskim@31ns.kr',
+                         'url': f'{SITE}/#contact' if ko else f'{SITE}/en/#contact', 'availableLanguage': ['Korean', 'English']},
+        'address': {'@type': 'PostalAddress', 'streetAddress': '광명역로 28', 'addressLocality': '광명시',
+                    'addressRegion': '경기도', 'addressCountry': 'KR'},
+        'hasOfferCatalog': {'@type': 'OfferCatalog', 'name': '하드웨어 개발 용역' if ko else 'Hardware development services',
+                            'itemListElement': [{'@type': 'Offer', 'itemOffered': {'@type': 'Service', 'name': n}} for n in SERVICES[lang]]},
+    }
+    if SAME_AS:
+        org['sameAs'] = SAME_AS
+    return org
+
+
+ORGANIZATION = organization('ko')
 
 STRUCTURED = {
     'index.html': {'@context': 'https://schema.org', '@graph': [
         ORGANIZATION,
         {'@type': 'WebSite', '@id': f'{SITE}/#website', 'url': f'{SITE}/', 'name': '31NS-Tech',
          'inLanguage': 'ko-KR', 'publisher': {'@id': ORG_ID}}]},
-    'en/index.html': {'@context': 'https://schema.org', '@type': 'WebSite', '@id': f'{SITE}/en/#website',
-                      'url': f'{SITE}/en/', 'name': '31NS-Tech', 'inLanguage': 'en', 'publisher': {'@id': ORG_ID}},
+    'en/index.html': {'@context': 'https://schema.org', '@graph': [
+        organization('en'),
+        {'@type': 'WebSite', '@id': f'{SITE}/en/#website', 'url': f'{SITE}/en/', 'name': '31NS-Tech',
+         'inLanguage': 'en', 'publisher': {'@id': ORG_ID}}]},
     'pcb-viewer/index.html': {'@context': 'https://schema.org', '@type': 'SoftwareApplication',
                               'name': 'PCB 3D Builder', 'softwareVersion': '4.0.1',
                               'applicationCategory': 'DesignApplication',
@@ -211,6 +245,8 @@ GA = (f'<!-- ga:start --><script async src="https://www.googletagmanager.com/gta
 
 # 검색엔진 소유 확인 (구글 Search Console). 네이버는 루트의 naver*.html 파일 2개로 확인 — 지우지 말 것
 GOOGLE_SITE_VERIFICATION = 'qu5hGjVkZSDNpjMph6IgMP4_tZRvpLXZIqfIaNYNoDo'
+# Bing 웹마스터 도구 — Search Console에서 '가져오기'로 등록하면 필요 없음. 메타 태그 방식을 고르면 받은 값을 여기에 넣기
+BING_SITE_VERIFICATION = ''
 
 OG_ALT = {'ko': '31NS-Tech — 회로에서 제품까지', 'en': '31NS-Tech — From circuit to product'}
 # Pages with their own share image: path -> (image URL, alt by language)
@@ -226,6 +262,7 @@ STRIP = [
     r'<link rel="apple-touch-icon"[^>]*>',
     r'<meta name="google-site-verification"[^>]*>',
     r'<meta name="naver-site-verification"[^>]*>',
+    r'<meta name="msvalidate.01"[^>]*>',
     r'<link rel="canonical"[^>]*>',
     r'<link rel="alternate" hreflang="[^"]*"[^>]*>',
     r'<meta property="og:[^"]*"[^>]*>',
@@ -257,6 +294,8 @@ def build(path):
              '<meta name="twitter:card" content="summary_large_image">']
     if path == 'index.html':
         tags.append(f'<meta name="google-site-verification" content="{GOOGLE_SITE_VERIFICATION}">')
+        if BING_SITE_VERIFICATION:
+            tags.append(f'<meta name="msvalidate.01" content="{BING_SITE_VERIFICATION}">')
     graph = graph_for(path)
     if graph:
         tags.append(jsonld(graph).replace('<script type="application/ld+json">', '<script type="application/ld+json" data-seo>'))

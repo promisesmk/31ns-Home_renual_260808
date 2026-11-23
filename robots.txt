@@ -6,3 +6,4 @@ Allow: /
 Disallow: /api/
 
 Sitemap: https://31ns.kr/sitemap.xml
+# AI 검색(ChatGPT · Claude · Gemini · Perplexity 등)용 회사 요약: https://31ns.kr/llms.txt
