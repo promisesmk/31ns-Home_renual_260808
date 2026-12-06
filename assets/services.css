@@ -1,0 +1,29 @@
+/* 서비스 페이지(/services/product-readiness/, /services/certification/) — resources.css 위에 얹어 씁니다 */
+.svc-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:34px}
+.svc-card{background:#fff;border:1px solid #dedee6;border-radius:15px;padding:26px 24px 28px}
+.svc-card .eyebrow{font-size:9px;margin-bottom:22px;color:#1c8585}
+.svc-card h3{font-size:18px;font-weight:600;line-height:1.5;margin-bottom:10px}
+.svc-card p{font-size:14px;line-height:1.85;color:#66666f;margin:0}
+.svc-table-wrap{overflow-x:auto;max-width:100%;margin-top:30px;border-radius:12px;border:1px solid #d8d8e0;background:#fff}
+.svc-table{width:100%;min-width:640px;border-collapse:collapse;font-size:14px;line-height:1.8;color:#4f4f5a}
+.svc-table caption{text-align:left;padding:14px 20px;font-size:12px;color:#666672}
+.svc-table th,.svc-table td{padding:16px 20px;border-top:1px solid #e3e3ea;vertical-align:top;text-align:left}
+.svc-table th+th,.svc-table th+td,.svc-table td+td{border-left:1px solid #e3e3ea}
+.svc-table thead th{background:#ececf1;color:#333;font-weight:600;font-size:13px}
+.svc-table tbody th{width:190px;background:#f7f7f9;font-weight:600;color:#242428}
+.svc-table .svc-own{color:#136d6d;font-weight:600}
+.svc-note{font-size:13px;line-height:1.9;color:#6d6d78;margin:18px 0 0}
+.svc-note a{color:#25252b;text-decoration:underline;text-underline-offset:4px}
+.svc-toc{list-style:none;counter-reset:toc;margin:30px 0 0;padding:10px 28px;background:#fff;border:1px solid #dedee6;border-radius:15px}
+.svc-toc li{counter-increment:toc;display:flex;gap:18px;padding:14px 0;border-bottom:1px solid #ececf1;font-size:15px;line-height:1.7}
+.svc-toc li:last-child{border-bottom:0}
+.svc-toc li::before{content:counter(toc,decimal-leading-zero);font:12px/2.1 ui-monospace,monospace;color:#888895;min-width:24px}
+.svc-toc span{color:#6d6d78}
+.svc-files{list-style:none;padding:0;margin:30px 0 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 36px}
+.svc-files li{padding:16px 0;border-top:1px solid #d3d3dd;font-size:15px;line-height:1.7}
+.svc-files li span{display:block;font-size:13px;color:#6d6d78}
+.svc-faq{margin-top:30px}
+.svc-faq .faq-answer{padding-top:2px}
+@media(max-width:1023px){.svc-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:767px){.svc-grid{grid-template-columns:1fr;gap:12px}.svc-files{grid-template-columns:1fr}.svc-table tbody th{width:120px}.svc-toc{padding:6px 18px}.svc-toc li{font-size:14px}}
+.svc-related{margin-top:30px;gap:10px 28px}

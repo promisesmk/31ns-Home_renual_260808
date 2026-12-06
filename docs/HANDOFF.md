@@ -57,8 +57,9 @@ npm test                    # 서버 권한 · 다운로드 규칙 자동 테스
 | 기술 블로그 | **2026-10-20 삭제**(목록 · 글 · 이미지 `assets/articles/` · `rss.xml` · 하단 링크). 옛 블로그 주소는 `tools/make_redirects.py`로 관련 페이지(기술 자료 섹션 · RF Q&A · 2.4GHz)로 이동. 내용은 git 기록(커밋 a261b16 이전)에 남아 있어 필요하면 되살릴 수 있음 |
 | 하위 페이지의 ‘← 메인으로’ 복귀 | `assets/main-return.js` (메인 · RF Q&A · 2.4GHz · 개발 사례 페이지에서 로드, 이전 이름 `blog-return.js`). 같은 탭에서 메인 → 하위 페이지로 왔으면 보던 메인 위치로, 직접 · 새 탭 접속이면 메인의 기술 자료 섹션으로. 새 하위 페이지를 대상에 넣으려면 스크립트의 `TRIP_PAGES`에 주소를 추가하고, 그 페이지의 복귀 버튼 `href`를 `…/#technical-resources-section`으로, 끝에 이 스크립트를 넣음 |
 | RF Q&A | `rf-faq/index.html`, `en/rf-faq/index.html` |
+| 인증·제품화 진단 · 인증 대응 (2026-12-06 추가) | 진단 `services/product-readiness/index.html`, 인증 대응(KC · FCC · CE · MIC, 불합격 대책, RF 전도 측정) `services/certification/index.html`, 영어 `en/services/…`, 스타일 `assets/services.css`. 메인 상단 메뉴 첫 항목 ‘인증·제품화 진단’(영어 Cert Readiness)은 메인의 `#review-section`으로 이동. 상단 메뉴 ‘PCB Tools’는 드롭다운(PCB 3D Builder, 공개 후 PCB Viewer 추가 자리 주석 있음). 측정 표기 원칙: RF 전도 측정 · 튜닝은 자체, VNA는 협력 업체 장비, EMC · 방사는 공인 시험기관 협력. 가격 · 기간은 ‘견적 안내’로만 표기 |
 | 개발 사례 상세 페이지 | 메인 사례 카드의 ‘상세 사례 보기’에서 연결. `cases/industrial-iot/`(산업용 예측진단 센서) · `cases/golf-grip-sensor/`(SGLAB 지그립 그립 센서), 영어는 `en/cases/…`, 스타일 `assets/case.css`, 이미지 `assets/cases/`. 산업용 사례는 고객사를 S사 · L사로만 표기하고 협력사 이름 · 로고는 싣지 않음. 부품은 모델명 대신 기능(RF IC, 24-bit ADC 등)으로 표기. 원본 자료는 `scratch/case-industrial-iot/`(깃 · 배포 제외) |
-| PCB 3D Builder 소개 | `pcb-viewer/index.html`, 영어 `en/pcb-viewer/index.html` (스타일 `assets/pcb-viewer.css`). **퀵가이드(2026-10-24):** ‘02 / 퀵가이드’의 실제 화면 사진 · 문구 · 맨 위 3D 대표 그림은 소스 저장소 `promisesmk/Antigravity-Windows`의 `docs/homepage_quickguide/`(README · content.json · images)에서 가져와 `assets/pcb3d/`에 둠. 사진을 바꾸려면 그 폴더를 받아 같은 이름으로 덮어쓰고(대표 그림은 투명 PNG를 1400px WebP로 변환), 문구가 바뀌면 두 HTML의 해당 칸을 고침. 사진 확대 창은 `assets/pcb-quickguide.js`. PCB 페이지 공유 이미지는 `assets/og-pcb3d.png`(`tools/seo_head.py`의 `OG_PAGE`). 메인에는 기술 자료 아래 `#pcb-builder-section`(간단 소개 + ‘자세히 보기’)이 있고, 상단 메뉴 ‘PCB 3D Builder’는 이 섹션으로 이동 |
+| PCB 3D Builder 소개 | `pcb-viewer/index.html`, 영어 `en/pcb-viewer/index.html` (스타일 `assets/pcb-viewer.css`). **퀵가이드(2026-10-24):** ‘02 / 퀵가이드’의 실제 화면 사진 · 문구 · 맨 위 3D 대표 그림은 소스 저장소 `promisesmk/Antigravity-Windows`의 `docs/homepage_quickguide/`(README · content.json · images)에서 가져와 `assets/pcb3d/`에 둠. 사진을 바꾸려면 그 폴더를 받아 같은 이름으로 덮어쓰고(대표 그림은 투명 PNG를 1400px WebP로 변환), 문구가 바뀌면 두 HTML의 해당 칸을 고침. 사진 확대 창은 `assets/pcb-quickguide.js`. PCB 페이지 공유 이미지는 `assets/og-pcb3d.png`(`tools/seo_head.py`의 `OG_PAGE`). 메인에는 기술 자료 아래 `#pcb-builder-section`(간단 소개 + ‘자세히 보기’)이 있고, 상단 메뉴 ‘PCB Tools’ 드롭다운의 ‘PCB 3D Builder’가 이 섹션으로 이동 |
 | PCB 사용 가이드 | `pcb-viewer/guide/index.html`, 영어 `en/pcb-viewer/guide/index.html` |
 | 다운로드 버튼 문구(한 · 영) | `assets/pcb-viewer.js`의 `T`, `ERRORS` |
 | PCB 소개 영상 (‘한눈에 보기’ 섹션, 과정 도식 아래) | `assets/pcb3d-demo.mp4`(배포용 사본: 소리 제거 · faststart · 원본 비율 872×652), 포스터 `assets/pcb3d-demo-poster.webp`(22.5초 장면). 원본은 `~/Desktop/pcb3d-demo.mp4`(저장소에 넣지 않음). 재생 규칙은 `assets/pcb-demo-video.js`. 영상을 바꿀 때는 같은 이름으로 교체하고, 비율이 다르면 `assets/pcb-viewer.css`의 `.pv-demo-frame` `aspect-ratio`와 HTML의 `width` · `height`도 수정 |
@@ -74,10 +75,11 @@ npm test                    # 서버 권한 · 다운로드 규칙 자동 테스
 
 ## 5. 검색(SEO) 설정 현황
 
-- 공개 페이지 16개(한국어 8 · 영어 8): 대표 주소(canonical) `https://31ns.kr/…`, 제목 · 설명, 공유 미리보기(OG), 한국어 ↔ 영어 대응 페이지끼리 hreflang
+- 공개 페이지 20개(한국어 10 · 영어 10): 대표 주소(canonical) `https://31ns.kr/…`, 제목 · 설명, 공유 미리보기(OG), 한국어 ↔ 영어 대응 페이지끼리 hreflang
 - 새 페이지를 추가할 때: HTML을 만든 뒤 `tools/seo_head.py`의 `PAGES`에 넣고, 번역 짝이 있으면 양쪽에 서로를 적고, 화면의 한국어/EN 전환 링크도 서로를 가리키게 함
-- 구조화 데이터: 메인 Organization · WebSite, 영어 메인 WebSite, PCB 소개(한 · 영) SoftwareApplication(무상), RF Q&A(한 · 영) FAQPage(화면의 50개와 같음)
-- 사이트맵: 공개 대표 주소 16개(`tools/seo_head.py`가 생성). 회원 · 관리자 · API · 다운로드 티켓 주소는 넣지 않음. `lastmod`는 내용 변경일을 아는 페이지에만
+- 구조화 데이터: 메인 Organization · WebSite, 영어 메인 WebSite, PCB 소개(한 · 영) SoftwareApplication(무상), RF Q&A(한 · 영) FAQPage(화면의 50개와 같음), 인증·제품화 진단(한 · 영) Service · BreadcrumbList · FAQPage(화면의 FAQ에서 자동 생성), 인증 대응(한 · 영) Service · BreadcrumbList
+- 사이트맵: 공개 대표 주소 20개(`tools/seo_head.py`가 생성). 회원 · 관리자 · API · 다운로드 티켓 주소는 넣지 않음. `lastmod`는 내용 변경일을 아는 페이지에만
+- AI 검색용 회사 요약 `llms.txt`는 스크립트가 만들지 않으므로 서비스 · 페이지가 바뀌면 손으로 고침
 - 이전 사이트 주소 호환: `/#capabilities`, `#portfolio`, `#contact`, `#blog`, `#rf-faq`, `#philosophy`, `#hero`가 새 섹션으로 이동
 - **연결하지 않은 것(운영 계정 확인 전):** 구글 Search Console · 네이버 서치어드바이저 소유 확인, GA4(기존 사이트는 `G-M6ZKCVME6D` 사용). 기존 사이트의 소유 확인 태그는 실제 값이 아닌 예시 문구였습니다
 

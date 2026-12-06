@@ -119,6 +119,21 @@
   document.addEventListener('click', (event) => {
     if (!event.target.closest('header')) setMenuOpen(false);
   });
+
+  // 상단 메뉴의 펼침 메뉴(PCB Tools): 누르면 열고, 바깥을 누르거나 Esc · 항목 선택 시 닫음
+  for (const navMenu of document.querySelectorAll('.nav-menu')) {
+    const toggle = navMenu.querySelector('.nav-menu-toggle');
+    const panel = navMenu.querySelector('.nav-menu-panel');
+    if (!toggle || !panel) continue;
+    const setOpen = (open) => { panel.hidden = !open; toggle.setAttribute('aria-expanded', String(open)); };
+    toggle.addEventListener('click', () => setOpen(panel.hidden));
+    for (const link of panel.querySelectorAll('a')) link.addEventListener('click', () => setOpen(false));
+    document.addEventListener('click', (event) => { if (!navMenu.contains(event.target)) setOpen(false); });
+    navMenu.addEventListener('focusout', (event) => { if (!navMenu.contains(event.relatedTarget)) setOpen(false); });
+    navMenu.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && !panel.hidden) { setOpen(false); toggle.focus(); }
+    });
+  }
   document.addEventListener('focusin', (event) => {
     if (!event.target.closest('header')) setMenuOpen(false);
   });

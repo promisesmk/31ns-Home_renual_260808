@@ -23,7 +23,7 @@
   const EN = location.pathname === '/en/' || location.pathname.startsWith('/en/');
   const MAIN = EN ? '/en/' : '/';
   // pages a trip may visit: '…/' covers the whole folder, a file name only itself
-  const TRIP_PAGES = [MAIN + 'rf-faq/', MAIN + '2.4ghz.html', MAIN + 'cases/'];
+  const TRIP_PAGES = [MAIN + 'rf-faq/', MAIN + '2.4ghz.html', MAIN + 'cases/', MAIN + 'services/'];
   const isTripPage = (p) => TRIP_PAGES.some((t) => (t.endsWith('/') ? p.startsWith(t) : p === t));
   const path = location.pathname.replace(/index\.html$/, '');
   const onMain = path === MAIN;

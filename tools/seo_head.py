@@ -13,10 +13,10 @@ ORG_ID = f'{SITE}/#organization'
 # path -> (url path, lang, title, description, og type, translation path or None)
 PAGES = {
     'index.html': ('/', 'ko', '31NS-Tech 삼일앤에스테크 | RF·BLE 회로설계 · PCB 아트웍부터 양산까지 하드웨어 개발',
-                   'RF·BLE·NFC 회로설계와 PCB 아트웍 외주, 센서 · 모터 제어, 임베디드 펌웨어, 시제품, KC·FCC·CE 인증 대응, 양산까지 하드웨어 개발 용역 — 삼일앤에스테크(31NS-Tech).',
+                   'RF·BLE·NFC 회로설계와 PCB 아트웍 외주, 센서 · 모터 제어, 임베디드 펌웨어, 시제품, 인증·제품화 진단과 KC·FCC·CE 인증 대응, 양산까지 하드웨어 개발 용역 — 삼일앤에스테크(31NS-Tech).',
                    'website', 'en/index.html'),
     'en/index.html': ('/en/', 'en', '31NS-Tech | Electronics Design Services: RF/BLE Circuits, PCB Layout to Production',
-                      'Electronics design services: RF, BLE and NFC circuits, PCB layout, sensors, motor control, firmware, prototypes, KC/FCC/CE certification and production.',
+                      'Electronics design: RF, BLE and NFC circuits, PCB layout, sensors, motor control, firmware, prototypes, certification readiness review, KC/FCC/CE, production.',
                       'website', 'index.html'),
     '2.4ghz.html': ('/2.4ghz.html', 'ko', '2.4GHz BLE 무선 제품 개발 | 멀티벤더 칩·모듈 회로 설계 — 31NS-Tech',
                     'Nordic·TI·Silicon Labs·Espressif·NXP·Telink 2.4GHz 칩·모듈 검토부터 회로·안테나 설계, VNA 튜닝, KC·FCC·CE 인증 대응과 양산 연계까지.',
@@ -60,6 +60,18 @@ PAGES = {
     'en/privacy/index.html': ('/en/privacy/', 'en', 'Privacy Policy — 31NS-Tech',
                               'What personal information the 31NS-Tech website collects, why, how long it is kept, processors and transfer abroad, and your rights.',
                               'website', 'privacy/index.html'),
+    'services/product-readiness/index.html': ('/services/product-readiness/', 'ko', '인증·제품화 진단 | 만든 회로·PCB를 인증·양산 기준으로 검토 — 31NS-Tech',
+                                              '이미 만든 회로와 PCB를 KC·FCC·CE 인증과 양산 기준으로 검토합니다. 안테나·RF 배치, 전원·접지, 부품 수급, DFM까지 위험 등급과 수정 권고를 보고서로 드립니다.',
+                                              'website', 'en/services/product-readiness/index.html'),
+    'en/services/product-readiness/index.html': ('/en/services/product-readiness/', 'en', 'Certification & Product Readiness Review | Circuit and PCB Review — 31NS-Tech',
+                                                 'We review circuits and PCBs you already built against KC, FCC and CE certification and production: RF layout, grounding, parts, DFM, risk levels and fixes.',
+                                                 'website', 'services/product-readiness/index.html'),
+    'services/certification/index.html': ('/services/certification/', 'ko', 'KC·FCC·CE·MIC 인증 대응 | 인증 불합격 대책 · RF 전도 측정 — 31NS-Tech',
+                                          'KC 전파인증·FCC·CE·MIC 대상 판정, 기술자료 작성, 시험기관 일정 관리, 불합격 원인 분석과 대책 설계. RF 전도 측정과 매칭 튜닝은 직접 수행합니다.',
+                                          'website', 'en/services/certification/index.html'),
+    'en/services/certification/index.html': ('/en/services/certification/', 'en', 'KC, FCC, CE & MIC Certification Support | Failed-Test Fixes — 31NS-Tech',
+                                             'KC radio, FCC, CE and MIC certification: scoping, documents, test lab scheduling, fixes after failed tests and in-house conducted RF measurement.',
+                                             'website', 'services/certification/index.html'),
 }
 
 LOCALE = {'ko': 'ko_KR', 'en': 'en_US'}
@@ -79,10 +91,11 @@ SAME_AS = []
 
 SERVICES = {  # 홈페이지 "기술 역량"과 같은 항목 (서비스 목록을 기계가 읽는 형식으로)
     'ko': ['무선통신 · RF · BLE 회로설계', 'NFC · RFID 안테나 회로 설계', '센서 · 아날로그 회로(Mixed-Signal · AFE) 설계',
-           '산업용 모터 제어 회로 설계', 'PCB 아트웍', '임베디드 펌웨어 개발', '시제품 제작 · 검증', 'KC · FCC · CE 인증 대응 · 양산 지원'],
+           '산업용 모터 제어 회로 설계', 'PCB 아트웍', '임베디드 펌웨어 개발', '시제품 제작 · 검증', 'KC · FCC · CE 인증 대응 · 양산 지원',
+           '인증·제품화 진단', '인증 시험 불합격 대책'],
     'en': ['RF and BLE wireless circuit design', 'NFC and RFID antenna circuit design', 'Sensor and analog front-end (mixed-signal) design',
            'Industrial motor control circuit design', 'PCB layout', 'Embedded firmware development', 'Prototyping and verification',
-           'KC, FCC and CE certification support and production'],
+           'KC, FCC and CE certification support and production', 'Certification and product readiness review', 'Fixes for failed certification tests'],
 }
 
 
@@ -95,9 +108,10 @@ def organization(lang):
                         if ko else 'Electronics design company in Korea: RF, BLE and NFC circuits, PCB layout, sensors, motor control, embedded firmware, '
                                    'prototypes, KC/FCC/CE certification support and production.'),
         'knowsAbout': (['회로설계', 'PCB 아트웍', 'RF 회로 설계', 'BLE 제품 개발', 'NFC 안테나', '안테나 매칭', '센서 AFE', '모터 제어',
-                        '임베디드 펌웨어', 'KC 인증', 'FCC 인증', 'CE 인증', 'PCB 3D STEP'] if ko else
+                        '임베디드 펌웨어', 'KC 인증', 'FCC 인증', 'CE 인증', 'MIC 인증', '인증·제품화 진단', '인증 불합격 대책', 'RF 전도 측정', 'PCB 3D STEP'] if ko else
                        ['Circuit design', 'PCB layout', 'RF circuit design', 'BLE product development', 'NFC antenna', 'Antenna matching',
-                        'Sensor AFE', 'Motor control', 'Embedded firmware', 'KC certification', 'FCC certification', 'CE certification', 'PCB 3D STEP']),
+                        'Sensor AFE', 'Motor control', 'Embedded firmware', 'KC certification', 'FCC certification', 'CE certification', 'MIC certification',
+                        'Certification readiness review', 'Failed certification test fixes', 'Conducted RF measurement', 'PCB 3D STEP']),
         'areaServed': 'KR',
         'logo': f'{SITE}/assets/brand-logo.png', 'image': OG_IMAGE, 'email': 'nskim@31ns.kr',
         'founder': {'@type': 'Person', 'name': '김남석' if ko else 'Namsuk Kim', 'jobTitle': '대표' if ko else 'CEO'},
@@ -144,10 +158,23 @@ STRUCTURED = {
                                  'publisher': {'@type': 'Organization', '@id': ORG_ID, 'name': '31NS-Tech', 'url': f'{SITE}/'}},
 }
 
+
+def service(path, name, service_type, lang):
+    url_path, _lang, _title, desc, _og, _alt = PAGES[path]
+    return {'@context': 'https://schema.org', '@type': 'Service', 'name': name, 'serviceType': service_type, 'description': desc,
+            'url': SITE + url_path, 'inLanguage': 'ko-KR' if lang == 'ko' else 'en', 'areaServed': ['KR', 'US', 'EU', 'JP'],
+            'provider': {'@type': 'Organization', '@id': ORG_ID, 'name': '31NS-Tech', 'url': f'{SITE}/'}}
+
+
+STRUCTURED['services/product-readiness/index.html'] = service('services/product-readiness/index.html', '인증·제품화 진단', '회로 · PCB 설계 검토', 'ko')
+STRUCTURED['en/services/product-readiness/index.html'] = service('en/services/product-readiness/index.html', 'Certification & product readiness review', 'Circuit and PCB design review', 'en')
+STRUCTURED['services/certification/index.html'] = service('services/certification/index.html', 'KC · FCC · CE · MIC 인증 대응', '전파 인증 대응', 'ko')
+STRUCTURED['en/services/certification/index.html'] = service('en/services/certification/index.html', 'KC, FCC, CE and MIC certification support', 'Radio certification support', 'en')
+
 # Breadcrumbs (Home > section > page) and article types for pages without their own structured data
 CRUMB = {
-    'ko': {'home': '홈', 'cases': ('개발 사례', '/#case-studies-section'), 'res': ('기술 자료', '/#technical-resources-section'), 'pcb': ('PCB 3D Builder', '/pcb-viewer/')},
-    'en': {'home': 'Home', 'cases': ('Case Studies', '/en/#case-studies-section'), 'res': ('Resources', '/en/#technical-resources-section'), 'pcb': ('PCB 3D Builder', '/en/pcb-viewer/')},
+    'ko': {'home': '홈', 'cases': ('개발 사례', '/#case-studies-section'), 'res': ('기술 자료', '/#technical-resources-section'), 'pcb': ('PCB 3D Builder', '/pcb-viewer/'), 'svc': ('인증·제품화 진단', '/#review-section')},
+    'en': {'home': 'Home', 'cases': ('Case Studies', '/en/#case-studies-section'), 'res': ('Resources', '/en/#technical-resources-section'), 'pcb': ('PCB 3D Builder', '/en/pcb-viewer/'), 'svc': ('Cert Readiness', '/en/#review-section')},
 }
 TRAIL = {  # path -> parent crumbs before the page itself
     '2.4ghz.html': ['res'], 'en/2.4ghz.html': ['res'], 'rf-faq/index.html': ['res'], 'en/rf-faq/index.html': ['res'],
@@ -155,6 +182,8 @@ TRAIL = {  # path -> parent crumbs before the page itself
     'pcb-viewer/guide/index.html': ['res', 'pcb'], 'en/pcb-viewer/guide/index.html': ['res', 'pcb'],
     'cases/industrial-iot/index.html': ['cases'], 'en/cases/industrial-iot/index.html': ['cases'],
     'cases/golf-grip-sensor/index.html': ['cases'], 'en/cases/golf-grip-sensor/index.html': ['cases'],
+    'services/product-readiness/index.html': [], 'en/services/product-readiness/index.html': [],
+    'services/certification/index.html': ['svc'], 'en/services/certification/index.html': ['svc'],
 }
 ARTICLE = {  # path -> (type, image)
     'cases/industrial-iot/index.html': ('Article', '/assets/cases/industrial-sensor-product.webp'),
@@ -199,7 +228,8 @@ def graph_for(path):
         nodes.append({'@type': kind, 'headline': title.split(' — ')[0][:110], 'description': desc, 'url': SITE + url_path,
                       'mainEntityOfPage': SITE + url_path, 'inLanguage': 'ko-KR' if lang == 'ko' else 'en', 'image': SITE + image,
                       'dateModified': LASTMOD.get(path), 'author': {'@id': ORG_ID}, 'publisher': {'@id': ORG_ID}})
-    if path in ('pcb-viewer/index.html', 'en/pcb-viewer/index.html'):
+    if path in ('pcb-viewer/index.html', 'en/pcb-viewer/index.html',
+                'services/product-readiness/index.html', 'en/services/product-readiness/index.html'):
         nodes.append(faq_from_page(path, lang))
     if not nodes:
         return None
@@ -208,12 +238,12 @@ def graph_for(path):
 
 # Sitemap lastmod: only where the content change date is known (YYYY-MM-DD). Pages not listed get no lastmod.
 LASTMOD = {
-    'index.html': '2026-10-23',
-    'en/index.html': '2026-10-23',
-    '2.4ghz.html': '2026-10-16',
-    'en/2.4ghz.html': '2026-10-16',
-    'rf-faq/index.html': '2026-10-15',
-    'en/rf-faq/index.html': '2026-10-15',
+    'index.html': '2026-12-06',
+    'en/index.html': '2026-12-06',
+    '2.4ghz.html': '2026-12-06',
+    'en/2.4ghz.html': '2026-12-06',
+    'rf-faq/index.html': '2026-12-06',
+    'en/rf-faq/index.html': '2026-12-06',
     'pcb-viewer/index.html': '2026-10-24',
     'pcb-viewer/guide/index.html': '2026-10-23',
     'en/pcb-viewer/index.html': '2026-10-24',
@@ -224,6 +254,10 @@ LASTMOD = {
     'en/cases/golf-grip-sensor/index.html': '2026-10-19',
     'privacy/index.html': '2026-10-23',
     'en/privacy/index.html': '2026-10-23',
+    'services/product-readiness/index.html': '2026-12-06',
+    'en/services/product-readiness/index.html': '2026-12-06',
+    'services/certification/index.html': '2026-12-06',
+    'en/services/certification/index.html': '2026-12-06',
 }
 # 블로그 글: 작성일은 본문의 <time>과 같게 (기술 블로그는 2026-10-20 삭제 — 다시 만들면 여기에 추가)
 BLOG_PUBLISHED = {}

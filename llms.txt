@@ -1,8 +1,8 @@
 # 31NS-Tech (삼일앤에스테크)
 
-> 31NS-Tech(삼일앤에스테크)는 경기도 광명시의 하드웨어 개발 회사입니다. RF·BLE·NFC 회로설계와 PCB 아트웍, 센서 · 아날로그 회로, 산업용 모터 제어, 임베디드 펌웨어, 시제품 제작 · 검증, KC · FCC · CE 인증 대응과 양산 연계까지 하드웨어 제품 개발을 맡습니다. 회로설계 · PCB 아트웍만 외주로 맡기거나, 하드웨어 개발 용역 전체를 맡길 수 있습니다.
+> 31NS-Tech(삼일앤에스테크)는 경기도 광명시의 하드웨어 개발 회사입니다. RF·BLE·NFC 회로설계와 PCB 아트웍, 센서 · 아날로그 회로, 산업용 모터 제어, 임베디드 펌웨어, 시제품 제작 · 검증, KC · FCC · CE · MIC 인증 대응과 양산 연계까지 하드웨어 제품 개발을 맡습니다. 이미 만든 회로 · PCB를 인증 · 양산 기준으로 검토하는 인증·제품화 진단과 인증 시험 불합격 대책도 합니다. 회로설계 · PCB 아트웍만 외주로 맡기거나, 하드웨어 개발 용역 전체를 맡길 수 있습니다.
 >
-> 31NS-Tech is an electronics design company in Gwangmyeong, Korea: RF, BLE and NFC circuits, PCB layout, sensors and analog front-ends, motor control, embedded firmware, prototypes, KC/FCC/CE certification support and production.
+> 31NS-Tech is an electronics design company in Gwangmyeong, Korea: RF, BLE and NFC circuits, PCB layout, sensors and analog front-ends, motor control, embedded firmware, prototypes, KC/FCC/CE/MIC certification support and production. It also reviews circuits and PCBs that customers have already built (certification and product readiness review) and fixes products that failed certification tests.
 
 - 대표: 김남석
 - 주소: 경기도 광명시 광명역로 28
@@ -11,15 +11,19 @@
 
 ## 개발 분야
 
-- 무선통신 · RF · BLE: 2.4GHz RF 송수신 · BLE 회로 설계(Nordic nRF52/53, TI CC26xx 등 멀티벤더 칩 · 모듈), VNA 임피던스 매칭, PA · LNA · 필터 조정, EMI · EMC 대응
+- 무선통신 · RF · BLE: 2.4GHz RF 송수신 · BLE 회로 설계(Nordic nRF52/53, TI CC26xx 등 멀티벤더 칩 · 모듈), VNA 임피던스 매칭(협력 업체 장비), 스펙트럼 분석기 RF 전도 측정 · 튜닝(직접 수행), PA · LNA · 필터 조정, EMI · EMC 대응
 - NFC · RFID: 125kHz LF RFID + 13.56MHz HF NFC 듀얼 주파수 안테나 회로, 금속 장착 환경용 페라이트 차폐 안테나, 소형 NFC 모듈
 - 센서 · 아날로그 회로(Mixed-Signal · AFE): 센서 신호 증폭 · 필터링, 저잡음 측정 회로
 - 산업용 모터 제어: DC · BLDC · PMSM · 스텝 모터 구동, EtherCAT 다축 동기 제어
-- 인증 · 양산: KC · FCC · CE 인증 대응, DFM 검토, BOM 최적화, 양산 연계
+- 인증·제품화 진단: 이미 만든 회로 · PCB를 안테나 · RF 배치, 전원 · 접지, 인증 요구사항, 부품 수급 · DFM 기준으로 검토해 위험 등급과 수정 권고를 보고서로 제공
+- 인증 · 양산: KC(전파) · FCC · CE · MIC 인증 대응(대상 판정, 기술자료, 시험기관 일정 관리), 인증 시험 불합격 원인 분석 · 대책 설계, DFM 검토, BOM 최적화, 양산 연계
+- 측정: RF 전도 측정(송신 출력 · 대역폭 · PSD · 주파수 오차 · 고조파 · 스퓨리어스 · 대역 경계)과 매칭 튜닝은 직접 수행, VNA 측정은 협력 업체 장비, EMC · 방사 측정은 공인 시험기관과 협력
 
 ## 주요 페이지
 
 - [회사 소개 · 기술 역량 · 개발 과정](https://31ns.kr/): 개발 분야, 수행 사례, 개발 과정, 상담 문의
+- [인증·제품화 진단](https://31ns.kr/services/product-readiness/): 이미 만든 회로 · PCB의 인증 · 양산 위험 검토, 진단 항목, 보고서 구성, 책임 범위
+- [KC·FCC·CE·MIC 인증 대응](https://31ns.kr/services/certification/): 인증 진행 절차, RF 전도 측정 항목, 인증 시험 불합격 대책
 - [2.4GHz BLE 무선 제품 개발](https://31ns.kr/2.4ghz.html): 멀티벤더 칩 · 모듈 검토, 회로 · 안테나 설계, VNA 튜닝, 인증 대응
 - [RF·BLE 실무 Q&A 50선](https://31ns.kr/rf-faq/): 안테나, BLE 저전력, 노이즈 · 신뢰성, 인증 · 규격, 양산에 대한 실무 질문과 답변
 - [개발 사례: 산업용 설비 예측진단 센서](https://31ns.kr/cases/industrial-iot/): 진동 · 경사 · 초음파 센서, RS-485 통신
@@ -30,6 +34,8 @@
 ## English
 
 - [Home: capabilities, case studies, contact](https://31ns.kr/en/)
+- [Certification & product readiness review](https://31ns.kr/en/services/product-readiness/)
+- [KC, FCC, CE & MIC certification support, failed-test fixes](https://31ns.kr/en/services/certification/)
 - [2.4GHz wireless product development](https://31ns.kr/en/2.4ghz.html)
 - [50 practical RF & BLE questions answered](https://31ns.kr/en/rf-faq/)
 - [Case study: industrial predictive maintenance sensor](https://31ns.kr/en/cases/industrial-iot/)
