@@ -1,0 +1,38 @@
+# 매일 운영 사이트와 PCB 3D Builder 다운로드 서버를 점검합니다.
+# 실패하면 이 작업이 빨간색(실패)이 되고, GitHub가 저장소 관리자에게 메일로 알립니다.
+# (다운로드 서버 자체도 매일 03:00에 스스로 점검해 ADMIN_EMAIL로 메일을 보냅니다. 이 점검은 서버가 아예 멈춘 경우까지 잡기 위한 것)
+name: Daily Health Check
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '30 0 * * *'   # 매일 09:30(KST)
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: 홈페이지 주요 주소
+        run: |
+          fail=0
+          for path in / /en/ /pcb-viewer/ /en/pcb-viewer/ /services/product-readiness/ /services/certification/ /sitemap.xml /robots.txt; do
+            code=$(curl -s -o /dev/null -w '%{http_code}' --retry 2 --max-time 20 "https://31ns.kr$path")
+            echo "$code  https://31ns.kr$path"
+            [ "$code" = "200" ] || fail=1
+          done
+          exit $fail
+
+      - name: PCB 3D Builder 다운로드 서버 (설치 파일을 받을 수 있는지)
+        run: |
+          body=$(curl -s --retry 2 --max-time 20 -H 'Origin: https://31ns.kr' https://pcb3d-api.31ns-tech.workers.dev/api/release)
+          echo "$body"
+          if echo "$body" | grep -q '"available":true'; then
+            echo "다운로드 정상"
+          else
+            echo "::error::PCB 3D Builder 다운로드가 멈췄습니다. docs/PCB3D-DOWNLOAD.md의 '다운로드가 멈췄을 때'를 보세요."
+            exit 1
+          fi

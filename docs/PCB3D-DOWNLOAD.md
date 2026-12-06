@@ -93,3 +93,35 @@ npx wrangler d1 execute pcb3d --remote --command "update requests set email = nu
 - 받은 설치 파일을 다른 사람에게 전달하는 것은 막지 못함(사용권 계약도 원본 무상 전달은 허용)
 - 전송이 중간에 끊기면 그 코드는 사용된 것으로 처리됨 → 새로 신청
 - 코드를 24시간 안에 다른 사람에게 알려 주면 그 사람이 대신 받을 수 있음(1번만)
+
+## 9. 다운로드가 멈췄을 때 (GitHub 인증)
+
+설치 파일은 비공개 저장소 `promisesmk/PCB3D-Releases`에 있어서, 서버가 GitHub 인증 정보로 읽습니다. 인증이 끊기면 다운로드 버튼이 “지금은 받을 수 있는 설치 파일이 없습니다”를 띄웁니다.
+
+**알림 (2026-12-06 추가):** 아래 두 곳에서 매일 점검하므로 멈추면 하루 안에 메일이 옵니다.
+- 서버 자체 점검: 매일 03:00(KST), `ADMIN_EMAIL`로 원인(예: 토큰 만료 401)을 적은 메일
+- GitHub Actions `Daily Health Check`: 매일 09:30(KST), 실패하면 GitHub가 메일로 알림 (서버가 아예 멈춘 경우까지)
+
+**원인 확인:** `cd workers/pcb3d-api && npx wrangler tail` 을 켜 둔 채 다운로드 페이지를 새로 열면 `[release] …` 줄에 이유가 나옵니다.
+
+### 인증 방식: GitHub App (권장, 만료 없음)
+
+2026-11에 개인 토큰(`GITHUB_TOKEN`)이 만료되어 다운로드가 몇 주간 멈췄습니다. 그래서 만료되지 않는 GitHub App 방식으로 바꿨습니다. 서버는 앱 개인 키로 요청 때마다 1시간짜리 토큰을 새로 받아 씁니다. 세 값이 모두 있으면 App을, 없으면 예전 `GITHUB_TOKEN`을 씁니다.
+
+처음 한 번:
+1. GitHub(`promisesmk` 계정) → Settings → Developer settings → GitHub Apps → **New GitHub App**
+   - 이름 예: `31ns-pcb3d-download`, Homepage URL: `https://31ns.kr`
+   - Webhook: **Active 해제**
+   - Repository permissions: **Contents: Read-only** (Metadata: Read-only는 자동). 나머지는 없음
+   - Where can this app be installed: **Only on this account**
+2. 만든 뒤 화면의 **App ID**를 적어 둠 → 아래 **Generate a private key** → `.pem` 파일이 내려받아짐
+3. 왼쪽 **Install App** → `promisesmk` → **Only select repositories** → `PCB3D-Releases` → Install. 이동한 주소 끝 숫자(`/settings/installations/숫자`)가 **Installation ID**
+4. 서버에 넣고 배포:
+   ```bash
+   cd workers/pcb3d-api
+   npx wrangler secret put GITHUB_APP_ID                 # App ID
+   npx wrangler secret put GITHUB_APP_INSTALLATION_ID    # Installation ID
+   npx wrangler secret put GITHUB_APP_PRIVATE_KEY < ~/Downloads/내려받은키.pem
+   npx wrangler deploy
+   ```
+5. 확인: `curl -H 'Origin: https://31ns.kr' https://pcb3d-api.31ns-tech.workers.dev/api/release` 결과에 `"available":true`. 그 뒤 `.pem` 파일은 지워도 됩니다(필요하면 새 키를 다시 만들 수 있음)

@@ -30,7 +30,9 @@ NOTICE_DELAY_HOURS = "20"
 WORKER_ORIGIN = "https://pcb3d-api.31ns-tech.workers.dev"
 
 # 비밀값(이 파일에 쓰지 않음) — `npx wrangler secret put <이름>`으로 입력
-#   GITHUB_TOKEN      비공개 저장소 PCB3D-Releases 읽기 토큰
+#   GITHUB_APP_ID · GITHUB_APP_INSTALLATION_ID · GITHUB_APP_PRIVATE_KEY
+#                     비공개 저장소 PCB3D-Releases 읽기용 GitHub App (권장, 만료 없음 · docs/PCB3D-DOWNLOAD.md 9장)
+#   GITHUB_TOKEN      (예전 방식) 개인 토큰. 위 App 값이 없을 때만 씀. 만료일이 있음
 #   TURNSTILE_SECRET  Cloudflare Turnstile 비밀 키
 #   RESEND_API_KEY    알림 메일 발송(Resend) 키
 #   ADMIN_SECRET      관리 링크 서명 · 관리 화면 비밀번호(길고 무작위인 값)

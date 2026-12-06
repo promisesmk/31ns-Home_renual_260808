@@ -120,21 +120,97 @@ const FAKE_RELEASE = {
   manual: { name: 'PCB3D_Builder_Manual_DEV.txt', size: 48, apiUrl: 'fake:manual' }
 };
 
-function githubHeaders(env, accept) {
-  return { Authorization: `Bearer ${env.GITHUB_TOKEN}`, Accept: accept,
+// GitHub 인증. 두 가지 방식을 받습니다.
+//  1) GitHub App (권장, 만료 없음): GITHUB_APP_ID · GITHUB_APP_INSTALLATION_ID · GITHUB_APP_PRIVATE_KEY(PEM)
+//     → 요청 때마다 1시간짜리 설치 토큰을 새로 받아 씁니다. 앱 개인 키는 만료되지 않습니다.
+//  2) 개인 토큰 GITHUB_TOKEN (예전 방식, 만든 사람이 정한 날 만료)
+function githubConfigured(env) {
+  return Boolean((env.GITHUB_APP_ID && env.GITHUB_APP_INSTALLATION_ID && env.GITHUB_APP_PRIVATE_KEY) || env.GITHUB_TOKEN);
+}
+
+const ghB64url = (bytes) => btoa(String.fromCharCode(...new Uint8Array(bytes))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const ghB64urlText = (text) => ghB64url(new TextEncoder().encode(text));
+
+function derLength(n) {
+  if (n < 0x80) return [n];
+  const out = [];
+  while (n > 0) { out.unshift(n & 0xff); n >>= 8; }
+  return [0x80 | out.length, ...out];
+}
+
+// GitHub가 주는 키는 PKCS#1("BEGIN RSA PRIVATE KEY"), WebCrypto는 PKCS#8만 읽으므로 감싸서 넘깁니다.
+function pemToPkcs8(pem) {
+  const isPkcs1 = /BEGIN RSA PRIVATE KEY/.test(pem);
+  const body = String(pem).replace(/-----[^-]+-----/g, '').replace(/\s+/g, '');
+  const der = Uint8Array.from(atob(body), (c) => c.charCodeAt(0));
+  if (!isPkcs1) return der;
+  const algo = [0x30, 0x0d, 0x06, 0x09, 0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 0x01, 0x01, 0x01, 0x05, 0x00];
+  const octet = [0x04, ...derLength(der.length)];
+  const inner = [0x02, 0x01, 0x00, ...algo, ...octet];
+  const total = inner.length + der.length;
+  const out = new Uint8Array(1 + derLength(total).length + total);
+  out.set([0x30, ...derLength(total), ...inner]);
+  out.set(der, out.length - der.length);
+  return out;
+}
+
+let appTokenCache = null; // { token, expiresAt(ms) } — 같은 Worker 인스턴스 안에서만 재사용
+
+async function appInstallationToken(env) {
+  if (appTokenCache && appTokenCache.expiresAt - Date.now() > 5 * 60 * 1000) return appTokenCache.token;
+  const iat = Math.floor(Date.now() / 1000) - 60;
+  const header = ghB64urlText(JSON.stringify({ alg: 'RS256', typ: 'JWT' }));
+  const payload = ghB64urlText(JSON.stringify({ iat, exp: iat + 9 * 60, iss: String(env.GITHUB_APP_ID) }));
+  const key = await crypto.subtle.importKey('pkcs8', pemToPkcs8(env.GITHUB_APP_PRIVATE_KEY),
+    { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' }, false, ['sign']);
+  const sig = await crypto.subtle.sign('RSASSA-PKCS1-v1_5', key, new TextEncoder().encode(`${header}.${payload}`));
+  const res = await fetch(`https://api.github.com/app/installations/${env.GITHUB_APP_INSTALLATION_ID}/access_tokens`, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${header}.${payload}.${ghB64url(sig)}`, Accept: 'application/vnd.github+json',
+      'X-GitHub-Api-Version': '2022-11-28', 'User-Agent': 'pcb3d-api (31ns.kr)' }
+  });
+  if (!res.ok) throw new Error(`github app token ${res.status}: ${(await res.text()).slice(0, 200)}`);
+  const data = await res.json();
+  appTokenCache = { token: data.token, expiresAt: Date.parse(data.expires_at) || Date.now() + 50 * 60 * 1000 };
+  return data.token;
+}
+
+async function githubHeaders(env, accept) {
+  const useApp = env.GITHUB_APP_ID && env.GITHUB_APP_INSTALLATION_ID && env.GITHUB_APP_PRIVATE_KEY;
+  const token = useApp ? await appInstallationToken(env) : env.GITHUB_TOKEN;
+  return { Authorization: `Bearer ${token}`, Accept: accept,
     'X-GitHub-Api-Version': '2022-11-28', 'User-Agent': 'pcb3d-api (31ns.kr)' };
 }
 
+// 마지막으로 설치 파일을 찾지 못한 이유(상태 점검 메일에 씀)
+let lastReleaseProblem = null;
+
 async function latestRelease(env) {
-  if (!env.GITHUB_TOKEN) return env.DEV_FAKE_RELEASE === '1' ? FAKE_RELEASE : null;
+  if (!githubConfigured(env)) {
+    lastReleaseProblem = 'GitHub 인증 정보가 서버에 없습니다';
+    return env.DEV_FAKE_RELEASE === '1' ? FAKE_RELEASE : null;
+  }
   const cache = caches.default;
   const cacheKey = new Request(`https://pcb3d-api.internal/release/${env.RELEASE_REPO}`);
   const hit = await cache.match(cacheKey);
   if (hit) return hit.json();
 
-  const res = await fetch(`https://api.github.com/repos/${env.RELEASE_REPO}/releases/latest`,
-    { headers: githubHeaders(env, 'application/vnd.github+json') });
-  if (!res.ok) return null;
+  let res;
+  try {
+    res = await fetch(`https://api.github.com/repos/${env.RELEASE_REPO}/releases/latest`,
+      { headers: await githubHeaders(env, 'application/vnd.github+json') });
+  } catch (e) {
+    lastReleaseProblem = `GitHub 인증 실패: ${e?.message || e}`;
+    console.log(`[release] ${lastReleaseProblem}`);
+    return null;
+  }
+  if (!res.ok) {
+    lastReleaseProblem = res.status === 401
+      ? 'GitHub 토큰이 만료되었거나 잘못되었습니다 (401)'
+      : `GitHub 응답 ${res.status} (저장소 ${env.RELEASE_REPO})`;
+    console.log(`[release] ${lastReleaseProblem}`);
+    return null;
+  }
   const rel = await res.json();
   const pick = (re) => {
     const a = (rel.assets || []).find((x) => re.test(x.name));
@@ -142,7 +218,11 @@ async function latestRelease(env) {
   };
   const release = { tag: rel.tag_name, name: rel.name || rel.tag_name, publishedAt: rel.published_at,
     notes: rel.body || '', installer: pick(/\.exe$/i), manual: pick(/\.pdf$/i) };
-  if (!release.installer) return null;
+  if (!release.installer) {
+    lastReleaseProblem = `최신 릴리스 ${release.tag}에 설치 파일(.exe)이 없습니다`;
+    return null;
+  }
+  lastReleaseProblem = null;
   await cache.put(cacheKey, new Response(JSON.stringify(release), { headers: { 'Cache-Control': 'max-age=600' } }));
   return release;
 }
@@ -157,7 +237,7 @@ async function openAsset(env, asset) {
   }
   // GitHub answers with a redirect to a short-lived storage URL. Follow it here so neither the
   // token nor the reusable URL ever reaches the browser.
-  const first = await fetch(asset.apiUrl, { headers: githubHeaders(env, 'application/octet-stream'), redirect: 'manual' });
+  const first = await fetch(asset.apiUrl, { headers: await githubHeaders(env, 'application/octet-stream'), redirect: 'manual' });
   let res = first;
   if (first.status >= 300 && first.status < 400) {
     const location = first.headers.get('Location');
@@ -796,6 +876,22 @@ async function cleanup(env) {
   ]);
 }
 
+// 매일 새벽 점검: 설치 파일을 받을 수 없으면 관리자에게 메일로 알립니다 (토큰 만료 등을 바로 알기 위함).
+async function releaseHealthCheck(env) {
+  if (env.DEV_FAKE_RELEASE === '1') return;
+  const release = await latestRelease(env);
+  if (release) return;
+  const reason = lastReleaseProblem || '원인 불명';
+  console.log(`[health] download unavailable: ${reason}`);
+  await sendMail(env, {
+    to: env.ADMIN_EMAIL,
+    subject: '[31ns.kr] PCB 3D Builder 다운로드가 멈췄습니다',
+    html: `<p>새벽 점검에서 다운로드 서버가 설치 파일을 찾지 못했습니다. 지금 방문자는 다운로드할 수 없습니다.</p>
+<p><b>원인:</b> ${esc(reason)}</p>
+<p>조치 방법은 홈페이지 저장소의 <code>docs/PCB3D-DOWNLOAD.md</code> ‘다운로드가 멈췄을 때’를 보세요.</p>`
+  });
+}
+
 // ---------- router ----------
 
 export default {
@@ -833,5 +929,6 @@ export default {
   async scheduled(_event, env, ctx) {
     ctx.waitUntil(cleanup(env));
     ctx.waitUntil(autoNotice(env).catch((e) => console.log(`[auto notice failed] ${e?.stack || e}`)));
+    ctx.waitUntil(releaseHealthCheck(env).catch((e) => console.log(`[health check failed] ${e?.stack || e}`)));
   }
 };
