@@ -17,3 +17,76 @@
   .capability-card > .capability-bottom { margin-top: auto; }
   .capability-card > :nth-last-child(2) { margin-bottom: 12px; }
 }
+
+/* ---------- 기술 역량 · 개발 사례: 접는 목록 (2026-12-13) ----------
+   처음에는 제목 줄만 보이고, 누르면 도식 · 설계 범위 · 링크가 펼쳐집니다. 내용은 HTML에 그대로 있어 검색엔진도 읽습니다. */
+.list-hint { margin: -14px 0 18px; font-size: 13px; color: #85858d; }
+.cases .list-hint { color: #8d8d96; }
+.cap-list, .case-list { border-top: 1px solid #cfcfd5; }
+.case-list { border-color: #333338; }
+.cap-item, .case-item { border-bottom: 1px solid #cfcfd5; }
+.case-item { border-color: #333338; }
+.cap-item-summary, .case-item-summary { display: grid; grid-template-columns: 56px minmax(0, 1fr) minmax(0, 1fr) 28px; align-items: center; gap: 24px;
+  padding: 24px 6px; cursor: pointer; list-style: none; transition: background-color .2s, padding .25s; }
+.cap-item-summary::-webkit-details-marker, .case-item-summary::-webkit-details-marker { display: none; }
+.cap-item-summary:hover { background: rgba(23, 23, 25, .03); padding-left: 14px; }
+.case-item-summary:hover { background: rgba(255, 255, 255, .03); padding-left: 14px; }
+.cap-item-summary:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.case-item-summary:focus-visible { outline: 2px solid #f5f5f7; outline-offset: 2px; }
+.cap-item-num, .case-item-num { font: 400 13px/1 ui-monospace, monospace; color: #8a8a92; }
+.cap-item-main, .case-item-main { display: flex; flex-direction: column; gap: 7px; min-width: 0; }
+.cap-item-tag, .case-item-cat { font: 400 10px/1.5 ui-monospace, monospace; letter-spacing: .12em; color: #8a8a92; text-transform: uppercase; }
+.cap-item-name { margin: 0; font-size: 24px; line-height: 1.35; font-weight: 650; letter-spacing: -.04em; color: var(--ink); }
+.case-item-name { margin: 0; font-size: 22px; line-height: 1.4; font-weight: 600; letter-spacing: -.035em; color: #f5f5f7; }
+.cap-item-line { font-size: 15px; line-height: 1.6; color: #6b6b73; }
+.case-item-task { font-size: 14px; line-height: 1.7; color: #a9a9b2; }
+.cap-item-plus, .case-item-plus { position: relative; width: 28px; height: 28px; border-radius: 50%; border: 1px solid #c4c4cb; justify-self: end; transition: transform .25s, background-color .2s; }
+.case-item-plus { border-color: #45454c; }
+.cap-item-plus::before, .cap-item-plus::after, .case-item-plus::before, .case-item-plus::after { content: ""; position: absolute; left: 50%; top: 50%; width: 11px; height: 1.5px; background: currentColor; transform: translate(-50%, -50%); }
+.cap-item-plus::after, .case-item-plus::after { transform: translate(-50%, -50%) rotate(90deg); }
+.cap-item-plus { color: #3b3b42; } .case-item-plus { color: #d5d5db; }
+.cap-item[open] .cap-item-plus, .case-item[open] .case-item-plus { transform: rotate(45deg); }
+.cap-item[open] .cap-item-plus { background: var(--ink); color: #fff; border-color: var(--ink); }
+.case-item[open] .case-item-plus { background: #f5f5f7; color: #111113; border-color: #f5f5f7; }
+
+.cap-item-body { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 40px; align-items: center; padding: 8px 6px 34px 86px; }
+.cap-item-body .cap-diagram-slot { background: #fff; border: 1px solid #e4e4e8; border-radius: 18px; padding: 18px; margin: 0; }
+.cap-item-detail .capability-description { max-width: none; min-height: 0; margin: 0 0 6px; color: #4d4d56; }
+.cap-item-detail .capability-details { font-size: 14px; }
+.cap-item-links { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 24px; margin-top: 6px; padding-top: 12px; border-top: 1px solid #e3e3e8; }
+.cap-item-links .text-link { font-size: 13px; }
+.cap-item-tech { font: 400 10px/1.7 ui-monospace, monospace; color: #72727a; margin-right: auto; }
+.cap-item-links > .text-link:first-child:not([data-service]) { order: -1; width: 100%; }
+
+.case-item-body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0; margin: 4px 0 30px 86px; border: 1px solid #333338; border-radius: 20px; overflow: hidden; background: #1c1c1f; }
+.case-item-body .case-copy { padding: 28px 30px 22px; }
+.case-item-body .case-copy dl { margin-bottom: 18px; }
+.case-item-body .case-links { display: flex; flex-wrap: wrap; gap: 4px 28px; }
+
+.cap-item[open] .cap-item-body, .case-item[open] .case-item-body { animation: list-open .32s ease-out; }
+@keyframes list-open { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .cap-item[open] .cap-item-body, .case-item[open] .case-item-body { animation: none; } .cap-item-summary:hover, .case-item-summary:hover { padding-left: 6px; } }
+
+@media (max-width: 1023px) {
+  .cap-item-summary, .case-item-summary { grid-template-columns: 44px minmax(0, 1fr) 28px; gap: 16px; }
+  .cap-item-line, .case-item-task { grid-column: 2; grid-row: 2; margin-top: -8px; }
+  .cap-item-plus, .case-item-plus { grid-column: 3; grid-row: 1 / span 2; }
+  .cap-item-body { grid-template-columns: 1fr; gap: 22px; padding-left: 60px; }
+  .case-item-body { grid-template-columns: 1fr; margin-left: 60px; }
+}
+@media (max-width: 767px) {
+  .list-hint { margin: -10px 0 14px; font-size: 12px; }
+  .cap-item-summary, .case-item-summary { grid-template-columns: 30px minmax(0, 1fr) 26px; gap: 12px; padding: 18px 2px; }
+  .cap-item-summary:hover, .case-item-summary:hover { padding-left: 2px; background: none; }
+  .cap-item-num, .case-item-num { font-size: 11px; align-self: start; padding-top: 3px; }
+  .cap-item-name { font-size: 19px; }
+  .case-item-name { font-size: 18px; }
+  .cap-item-line, .case-item-task { font-size: 13px; margin-top: -4px; }
+  .cap-item-plus, .case-item-plus { width: 26px; height: 26px; }
+  .cap-item-body { padding: 4px 0 26px; }
+  .case-item-body { margin: 0 0 22px; border-radius: 16px; }
+  .case-item-body .case-copy { padding: 22px 20px 18px; }
+}
+
+/* 펼친 사례: 요약 줄에 이미 보이는 '개발 과제'는 반복하지 않음 */
+.case-item .case-copy dl > div:first-child { display: none; }

@@ -27,3 +27,33 @@
 @media(max-width:1023px){.svc-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:767px){.svc-grid{grid-template-columns:1fr;gap:12px}.svc-files{grid-template-columns:1fr}.svc-table tbody th{width:120px}.svc-toc{padding:6px 18px}.svc-toc li{font-size:14px}}
 .svc-related{margin-top:30px;gap:10px 28px}
+/* 자주 보는 문제 7가지 (2026-12-13) */
+.issue-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:34px}
+.issue-card{display:flex;flex-direction:column;background:#fff;border:1px solid #dedee6;border-radius:15px;padding:26px 26px 24px}
+.issue-card .eyebrow{font-size:9px;margin-bottom:18px;color:#1c8585}
+.issue-card h3{font-size:18px;font-weight:600;line-height:1.5;margin:0 0 10px;color:#202024}
+.issue-card p{font-size:14px;line-height:1.85;color:#66666f;margin:0}
+.issue-card .issue-check{margin-top:auto;padding-top:16px;border-top:1px solid #ececf1;color:#33333a}
+.issue-card p+.issue-check{margin-top:18px}
+.issue-check b{display:block;font:600 10px/1.6 ui-monospace,monospace;letter-spacing:.08em;color:#888895;margin-bottom:4px}
+.issue-cta{background:#141416;border-color:#141416;color:#fff;text-decoration:none;transition:transform .2s ease,background .2s ease}
+.issue-cta .eyebrow{color:#6fd3d3}
+.issue-cta h3{color:#fff}
+.issue-cta p{color:#b4b4bd}
+.issue-cta-go{margin-top:auto;padding-top:22px;font-size:14px;font-weight:600;color:#fff}
+.issue-cta:hover{transform:translateY(-2px);background:#1f1f23}
+.svc-table-roles .svc-own{color:#1f1f24;font-weight:500}
+@media(max-width:767px){.issue-grid{grid-template-columns:1fr;gap:12px}.issue-card{padding:22px 20px}}
+@media(prefers-reduced-motion:reduce){.issue-cta{transition:none}.issue-cta:hover{transform:none}}
+/* 한 페이지 안의 두 파트: 시제품 진단 → 인증 대응 (2026-12-13) */
+.resource-page .desktop-nav a[aria-current=location],.resource-page .mobile-menu-link[aria-current=location]{color:#fff}
+.svc-part{background:#19191c;color:#f5f5f7;border-radius:22px;padding:56px 48px 50px;margin:76px 0 8px}
+.svc-part .eyebrow{color:#6fd3d3;font-size:10px;margin-bottom:20px}
+.svc-part h2{font-size:clamp(32px,3.6vw,48px);line-height:1.25;letter-spacing:-.045em;color:#f5f5f7}
+.svc-part h2 span{color:#8e8e98}
+.svc-part-lead{font-size:16px;line-height:1.9;color:#b5b5bf;max-width:780px;margin:22px 0 0}
+.svc-part-actions{display:flex;flex-wrap:wrap;align-items:center;gap:14px 26px;margin-top:28px}
+.svc-part-link{color:#f5f5f7}
+.doc-cta-actions{display:flex;flex-direction:column;align-items:flex-end;gap:12px;flex-shrink:0}
+.doc-cta-link{color:#d7d7de;font-size:13px}
+@media(max-width:767px){.svc-part{padding:36px 22px 32px;border-radius:16px;margin-top:56px}.svc-part-lead{font-size:15px}.svc-part-lead br{display:none}.doc-cta-actions{align-items:flex-start}}

@@ -101,6 +101,19 @@
     }
   }
 
+  // 첫 화면 '어디에서 막혀 있나요?' 선택을 GA4로 기록 (어떤 고민으로 들어오는지 알기 위함)
+  for (const pick of document.querySelectorAll('.hero-pick[data-pick]')) {
+    pick.addEventListener('click', () => { if (typeof gtag === 'function') gtag('event', 'hero_pick', { item: pick.dataset.pick }); });
+  }
+  // 접는 목록(기술 역량 · 개발 사례)을 연 항목도 기록
+  for (const item of document.querySelectorAll('.cap-item, .case-item')) {
+    item.addEventListener('toggle', () => {
+      if (!item.open || typeof gtag !== 'function') return;
+      const name = item.querySelector('.cap-item-name, .case-item-name');
+      gtag('event', 'list_open', { list: item.classList.contains('cap-item') ? 'capabilities' : 'cases', item: name ? name.textContent.trim().slice(0, 60) : '' });
+    });
+  }
+
   const menuToggle = document.getElementById('mobile-menu-toggle');
   const mobileMenu = document.getElementById('mobile-menu');
   const setMenuOpen = (open) => {

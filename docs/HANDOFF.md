@@ -226,3 +226,18 @@ Sensitive로 저장한 값은 다시 볼 수 없습니다. 로컬 검증이 필�
 - 표시: PC는 이전 폭의 95%(1280px 화면에서 1100 → 1045px, 높이 619 → 630px), 가운데 정렬. 태블릿 · 모바일은 폭 그대로(모바일 높이 219 → 235px). 영상 영역은 처음부터 1612:972로 확보, 늘이거나 추가로 자르지 않음
 - 보관: `~/Desktop/31NS_메인영상_보관_20261017/v2_백업(워터마크만_크롭)/`에 v2 영상 · 포스터
 - v2로 되돌리기: 그 두 파일을 `assets/`에 넣고, 한 · 영 메인 HTML과 `assets/home.js`의 파일 이름을 `-v2`로, HTML의 `width="1612"`를 `1728`로, `assets/site.css`의 `aspect-ratio:1612/972`를 `16/9`로 되돌리고 `.hero .hero-figure` 두 줄을 삭제. 또는 이 조정 커밋을 `git revert`
+
+## 15. 첫 화면 · 목록 · 진단 페이지 개편 (2026-12-13)
+
+검색으로 들어온 방문자가 첫 화면에서 자기 상황을 바로 고르게 하고, 길게 펼쳐져 있던 목록은 접었다.
+
+- **첫 화면(한 · 영 `index.html`)**: 제목 아래 한 줄 설명 + "지금 어디에서 막혀 있나요?" 선택 카드 6개(`.hero-picks`). 카드마다 `data-pick` 값이 있고, 누르면 GA4 이벤트 `hero_pick`(item)이 기록된다(`assets/home.js`). 고르지 않는 사람을 위해 카드 아래에 "해당하는 게 없다면, 전체 둘러보기 ↓"(#review-section)와 상담 버튼을 둔다. 영상은 그 아래로 내려갔다.
+  - 카드 → 연결: 시제품 `#review-section` · 인증 `services/certification/#failed-tests` · 무선 `2.4ghz.html#rf-tuning-report` · 양산 `services/product-readiness/#common-issues` · 새 개발 `#capabilities-section` · 무료 도구 `pcb-viewer/`
+  - 카드 줄바꿈은 `<br>` 앞에 공백을 둔다(모바일에서 `<br>`을 숨기므로 공백이 없으면 단어가 붙는다)
+- **기술 역량 · 개발 사례**: 펼친 카드 대신 접는 목록(`<details class="cap-item">`, `<details class="case-item">`). 닫힌 상태에서는 번호 · 분야 · 이름 · 한 줄 요약만 보이고, 누르면 도식과 상세가 열린다. 열 때 GA4 `list_open`(list, item). 스타일은 `assets/capabilities.css` 끝 블록.
+- **진단 페이지(한 · 영)**: 01을 "자주 보는 문제 7가지"(`#common-issues`, 카드 7개 + 문의 카드)로 바꾸고, 05를 "시제품 다음 단계 · 누가 무엇을 맡는지"(`#next-steps`, 31NS-Tech 직접 / 함께하는 곳 / 범위 밖)로 넓혔다. FAQ 6 · 7 추가(JLCPCB 시제품의 국내 양산, 인증 모듈 사용 시 완제품 인증). FAQPage 구조화 데이터는 `tools/seo_head.py`가 화면 FAQ에서 자동으로 만든다.
+- **인증 페이지(한 · 영)**: 섹션에 id 추가 — `#coverage` `#one-stop` `#conducted-rf` `#failed-tests` (영문은 `#kc-overseas`도)
+- 문구 원칙: 금액 · 처리 기간 · 실적 수치는 쓰지 않음. 인증 모듈은 "시험이 남을 수 있습니다"처럼 단정하지 않음. VNA는 협력 업체 장비, 인증 시험 · 판정은 공인 시험기관.
+- **진단 + 인증 대응을 한 페이지로 (같은 날 추가 수정)**: `services/product-readiness/`에 인증 대응 내용을 이어 붙였다. 순서는 01–06 시제품 진단 → 검은 구분 블록 "Part 2 / Certification"(`#certification`) → 07 Coverage · 08 One-Stop · 09 Conducted RF · 10 Failed Tests(영문은 11 KC for Overseas Companies) → 마지막 FAQ. 위쪽 메뉴는 "시제품 진단(`#readiness`) / 인증 대응(`#certification`)"으로 이름을 바꿨고(메인 메뉴의 "인증·제품화 진단"과 겹치지 않게), 스크롤 위치에 따라 `assets/services.js`가 해당 메뉴를 강조한다.
+  - 예전 주소 `services/certification/`(한 · 영)은 지우지 않고 이동 페이지로 바꿨다: noindex, canonical → 합친 페이지, `#failed-tests` 같은 위치 표시는 그대로 넘긴다. `tools/seo_head.py` · sitemap에서는 뺐다.
+- **첫 화면 질문 문구**: "지금 어디에서 막혀 있나요?"를 제목 크기(최대 34px, 굵게, 위에 청록 짧은 선)로 키웠다.

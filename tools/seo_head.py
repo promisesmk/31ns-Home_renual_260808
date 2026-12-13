@@ -60,18 +60,12 @@ PAGES = {
     'en/privacy/index.html': ('/en/privacy/', 'en', 'Privacy Policy — 31NS-Tech',
                               'What personal information the 31NS-Tech website collects, why, how long it is kept, processors and transfer abroad, and your rights.',
                               'website', 'privacy/index.html'),
-    'services/product-readiness/index.html': ('/services/product-readiness/', 'ko', '인증·제품화 진단 | 만든 회로·PCB를 인증·양산 기준으로 검토 — 31NS-Tech',
-                                              '이미 만든 회로와 PCB를 KC·FCC·CE 인증과 양산 기준으로 검토합니다. 안테나·RF 배치, 전원·접지, 부품 수급, DFM까지 위험 등급과 수정 권고를 보고서로 드립니다.',
+    'services/product-readiness/index.html': ('/services/product-readiness/', 'ko', '인증·제품화 진단 | 시제품 진단 · KC·FCC·CE·MIC 인증 대응 — 31NS-Tech',
+                                              'AI 도구·KiCad로 설계하고 JLCPCB 같은 온라인 업체에서 만든 시제품을 인증·양산 기준으로 검토하고, KC·FCC·CE·MIC 인증을 대상 판정부터 RF 전도 측정, 불합격 대책까지 함께 진행합니다.',
                                               'website', 'en/services/product-readiness/index.html'),
-    'en/services/product-readiness/index.html': ('/en/services/product-readiness/', 'en', 'Certification & Product Readiness Review | Circuit and PCB Review — 31NS-Tech',
-                                                 'We review circuits and PCBs you already built against KC, FCC and CE certification and production: RF layout, grounding, parts, DFM, risk levels and fixes.',
+    'en/services/product-readiness/index.html': ('/en/services/product-readiness/', 'en', 'Certification & Product Readiness | Prototype Review and KC, FCC, CE & MIC Support — 31NS-Tech',
+                                                 'We review prototypes built with AI tools, KiCad and online PCB services like JLCPCB against certification and production, then handle KC, FCC, CE and MIC certification, conducted RF measurement and failed-test fixes.',
                                                  'website', 'services/product-readiness/index.html'),
-    'services/certification/index.html': ('/services/certification/', 'ko', 'KC·FCC·CE·MIC 인증 대응 | 인증 불합격 대책 · RF 전도 측정 — 31NS-Tech',
-                                          'KC 전파인증·FCC·CE·MIC 대상 판정, 기술자료 작성, 시험기관 일정 관리, 불합격 원인 분석과 대책 설계. RF 전도 측정과 매칭 튜닝은 직접 수행합니다.',
-                                          'website', 'en/services/certification/index.html'),
-    'en/services/certification/index.html': ('/en/services/certification/', 'en', 'KC, FCC, CE & MIC Certification Support | Failed-Test Fixes — 31NS-Tech',
-                                             'KC radio, FCC, CE and MIC certification: scoping, documents, test lab scheduling, fixes after failed tests and in-house conducted RF measurement.',
-                                             'website', 'services/certification/index.html'),
 }
 
 LOCALE = {'ko': 'ko_KR', 'en': 'en_US'}
@@ -166,10 +160,8 @@ def service(path, name, service_type, lang):
             'provider': {'@type': 'Organization', '@id': ORG_ID, 'name': '31NS-Tech', 'url': f'{SITE}/'}}
 
 
-STRUCTURED['services/product-readiness/index.html'] = service('services/product-readiness/index.html', '인증·제품화 진단', '회로 · PCB 설계 검토', 'ko')
-STRUCTURED['en/services/product-readiness/index.html'] = service('en/services/product-readiness/index.html', 'Certification & product readiness review', 'Circuit and PCB design review', 'en')
-STRUCTURED['services/certification/index.html'] = service('services/certification/index.html', 'KC · FCC · CE · MIC 인증 대응', '전파 인증 대응', 'ko')
-STRUCTURED['en/services/certification/index.html'] = service('en/services/certification/index.html', 'KC, FCC, CE and MIC certification support', 'Radio certification support', 'en')
+STRUCTURED['services/product-readiness/index.html'] = service('services/product-readiness/index.html', '인증·제품화 진단', '회로 · PCB 설계 검토 · KC · FCC · CE · MIC 전파 인증 대응', 'ko')
+STRUCTURED['en/services/product-readiness/index.html'] = service('en/services/product-readiness/index.html', 'Certification & product readiness review', 'Circuit and PCB design review, KC, FCC, CE and MIC radio certification support', 'en')
 
 # Breadcrumbs (Home > section > page) and article types for pages without their own structured data
 CRUMB = {
@@ -183,7 +175,6 @@ TRAIL = {  # path -> parent crumbs before the page itself
     'cases/industrial-iot/index.html': ['cases'], 'en/cases/industrial-iot/index.html': ['cases'],
     'cases/golf-grip-sensor/index.html': ['cases'], 'en/cases/golf-grip-sensor/index.html': ['cases'],
     'services/product-readiness/index.html': [], 'en/services/product-readiness/index.html': [],
-    'services/certification/index.html': ['svc'], 'en/services/certification/index.html': ['svc'],
 }
 ARTICLE = {  # path -> (type, image)
     'cases/industrial-iot/index.html': ('Article', '/assets/cases/industrial-sensor-product.webp'),
@@ -238,8 +229,8 @@ def graph_for(path):
 
 # Sitemap lastmod: only where the content change date is known (YYYY-MM-DD). Pages not listed get no lastmod.
 LASTMOD = {
-    'index.html': '2026-12-06',
-    'en/index.html': '2026-12-06',
+    'index.html': '2026-12-13',
+    'en/index.html': '2026-12-13',
     '2.4ghz.html': '2026-12-06',
     'en/2.4ghz.html': '2026-12-06',
     'rf-faq/index.html': '2026-12-06',
@@ -254,10 +245,8 @@ LASTMOD = {
     'en/cases/golf-grip-sensor/index.html': '2026-10-19',
     'privacy/index.html': '2026-10-23',
     'en/privacy/index.html': '2026-10-23',
-    'services/product-readiness/index.html': '2026-12-06',
-    'en/services/product-readiness/index.html': '2026-12-06',
-    'services/certification/index.html': '2026-12-06',
-    'en/services/certification/index.html': '2026-12-06',
+    'services/product-readiness/index.html': '2026-12-13',
+    'en/services/product-readiness/index.html': '2026-12-13',
 }
 # 블로그 글: 작성일은 본문의 <time>과 같게 (기술 블로그는 2026-10-20 삭제 — 다시 만들면 여기에 추가)
 BLOG_PUBLISHED = {}

@@ -2,14 +2,14 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
     <loc>https://31ns.kr/</loc>
-    <lastmod>2026-12-06</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <xhtml:link rel="alternate" hreflang="ko" href="https://31ns.kr/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://31ns.kr/en/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://31ns.kr/"/>
   </url>
   <url>
     <loc>https://31ns.kr/en/</loc>
-    <lastmod>2026-12-06</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <xhtml:link rel="alternate" hreflang="ko" href="https://31ns.kr/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://31ns.kr/en/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://31ns.kr/"/>
@@ -134,30 +134,16 @@
   </url>
   <url>
     <loc>https://31ns.kr/services/product-readiness/</loc>
-    <lastmod>2026-12-06</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <xhtml:link rel="alternate" hreflang="ko" href="https://31ns.kr/services/product-readiness/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://31ns.kr/en/services/product-readiness/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://31ns.kr/services/product-readiness/"/>
   </url>
   <url>
     <loc>https://31ns.kr/en/services/product-readiness/</loc>
-    <lastmod>2026-12-06</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <xhtml:link rel="alternate" hreflang="ko" href="https://31ns.kr/services/product-readiness/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://31ns.kr/en/services/product-readiness/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://31ns.kr/services/product-readiness/"/>
-  </url>
-  <url>
-    <loc>https://31ns.kr/services/certification/</loc>
-    <lastmod>2026-12-06</lastmod>
-    <xhtml:link rel="alternate" hreflang="ko" href="https://31ns.kr/services/certification/"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://31ns.kr/en/services/certification/"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://31ns.kr/services/certification/"/>
-  </url>
-  <url>
-    <loc>https://31ns.kr/en/services/certification/</loc>
-    <lastmod>2026-12-06</lastmod>
-    <xhtml:link rel="alternate" hreflang="ko" href="https://31ns.kr/services/certification/"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://31ns.kr/en/services/certification/"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://31ns.kr/services/certification/"/>
   </url>
 </urlset>
