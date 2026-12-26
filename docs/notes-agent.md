@@ -58,7 +58,8 @@ python3 tools/seo_head.py         # 검색 정보 · 사이트맵
   - (자신 없는 문장 · 규정 · 수치, 없으면 "없음")
   참고 자료: (출처 링크)
   ```
-- 승인 요청이 열리면 `.github/workflows/notes-draft-mail.yml`이 글 전체를 메일로 보낸다. 대표님이 Merge하면 `deploy.yml`이 바로 배포한다.
+- 승인 요청이 열리면 `.github/workflows/notes-draft-mail.yml`이 글 전체를 메일로 보낸다. 대표님이 메일의 [승인하기] → [공개하기]를 누르면(또는 GitHub에서 Merge하면) `deploy.yml`이 바로 배포한다.
+- **위 3장의 글 관련 파일 말고 다른 파일은 바꾸지 않는다.** 섞이면 메일에 [승인하기] 대신 GitHub 버튼이 들어간다.
 - **직접 main에 push하거나 Merge하지 않는다.**
 
 ## 5. 고쳐 달라는 댓글이 달리면

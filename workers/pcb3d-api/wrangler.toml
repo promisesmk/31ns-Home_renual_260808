@@ -29,6 +29,9 @@ NOTICE_DELAY_HOURS = "20"
 # 자동 발송 메일의 수신 거부 · 취소 링크에 쓰는 이 서버 주소
 WORKER_ORIGIN = "https://pcb3d-api.31ns-tech.workers.dev"
 
+# 기술 노트 승인(메일의 [승인하기] → 확인 화면 → 공개하기)이 Merge할 저장소
+NOTES_REPO = "promisesmk/31ns-Home_renual_260808"
+
 # 비밀값(이 파일에 쓰지 않음) — `npx wrangler secret put <이름>`으로 입력
 #   GITHUB_APP_ID · GITHUB_APP_INSTALLATION_ID · GITHUB_APP_PRIVATE_KEY
 #                     비공개 저장소 PCB3D-Releases 읽기용 GitHub App (권장, 만료 없음 · docs/PCB3D-DOWNLOAD.md 9장)
@@ -36,4 +39,7 @@ WORKER_ORIGIN = "https://pcb3d-api.31ns-tech.workers.dev"
 #   TURNSTILE_SECRET  Cloudflare Turnstile 비밀 키
 #   RESEND_API_KEY    알림 메일 발송(Resend) 키
 #   ADMIN_SECRET      관리 링크 서명 · 관리 화면 비밀번호(길고 무작위인 값)
+#   NOTES_APPROVE_SECRET  초안 메일의 승인 버튼 서명. GitHub 저장소 비밀값과 같은 값
+#   NOTES_APP_ID · NOTES_APP_INSTALLATION_ID · NOTES_APP_PRIVATE_KEY
+#                     기술 노트 승인 전용 GitHub App(홈페이지 저장소만, Contents · Pull requests 쓰기). 다운로드용 App과 따로 둠
 # 로컬 시험용 값은 .dev.vars(커밋 안 함)에 넣습니다. 예시: .dev.vars.example
