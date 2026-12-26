@@ -229,8 +229,8 @@ def graph_for(path):
 
 # Sitemap lastmod: only where the content change date is known (YYYY-MM-DD). Pages not listed get no lastmod.
 LASTMOD = {
-    'index.html': '2026-12-13',
-    'en/index.html': '2026-12-13',
+    'index.html': '2026-12-26',
+    'en/index.html': '2026-12-26',
     '2.4ghz.html': '2026-12-06',
     'en/2.4ghz.html': '2026-12-06',
     'rf-faq/index.html': '2026-12-06',
@@ -245,8 +245,8 @@ LASTMOD = {
     'en/cases/golf-grip-sensor/index.html': '2026-10-19',
     'privacy/index.html': '2026-10-23',
     'en/privacy/index.html': '2026-10-23',
-    'services/product-readiness/index.html': '2026-12-13',
-    'en/services/product-readiness/index.html': '2026-12-13',
+    'services/product-readiness/index.html': '2026-12-26',
+    'en/services/product-readiness/index.html': '2026-12-26',
 }
 # 블로그 글: 작성일은 본문의 <time>과 같게 (기술 블로그는 2026-10-20 삭제 — 다시 만들면 여기에 추가)
 BLOG_PUBLISHED = {}

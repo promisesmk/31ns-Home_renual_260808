@@ -90,3 +90,20 @@
 
 /* 펼친 사례: 요약 줄에 이미 보이는 '개발 과제'는 반복하지 않음 */
 .case-item .case-copy dl > div:first-child { display: none; }
+
+/* 2026-12-26: 목록 번호 숨김 (번호가 겹쳐 보이던 것 정리) */
+.cap-item-num, .case-item-num { display: none; }
+.cap-item-summary, .case-item-summary { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 28px; }
+.cap-item-body { padding-left: 6px; }
+.case-item-body { margin-left: 0; }
+@media (max-width: 1023px) {
+  .cap-item-summary, .case-item-summary { grid-template-columns: minmax(0, 1fr) 28px; }
+  .cap-item-main, .case-item-main { grid-column: 1; grid-row: 1; }
+  .cap-item-line, .case-item-task { grid-column: 1; grid-row: 2; }
+  .cap-item-plus, .case-item-plus { grid-column: 2; grid-row: 1 / span 2; }
+  .cap-item-body { padding-left: 0; }
+  .case-item-body { margin-left: 0; }
+}
+@media (max-width: 767px) {
+  .cap-item-summary, .case-item-summary { grid-template-columns: minmax(0, 1fr) 26px; }
+}

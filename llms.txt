@@ -21,7 +21,7 @@
 
 ## 주요 페이지
 
-- [회사 소개 · 기술 역량 · 개발 과정](https://31ns.kr/): 개발 분야, 수행 사례, 개발 과정, 상담 문의
+- [홈 · 기술 역량 · 개발 사례](https://31ns.kr/): 실제 작업(RF 전도 측정 결과서 · 실제 제품 · 자체 개발 도구), 개발 분야, 수행 사례, 진행 방식, 상담 문의
 - [인증·제품화 진단](https://31ns.kr/services/product-readiness/): 이미 만든 회로 · PCB의 인증 · 양산 위험 검토, 자주 보는 문제 7가지, 진단 항목, 보고서 구성, 단계별 담당(31NS-Tech · 협력 업체 · 공인 시험기관 · 생산업체)
 - [KC·FCC·CE·MIC 인증 대응](https://31ns.kr/services/product-readiness/#certification): 인증 진행 절차, RF 전도 측정 항목, 인증 시험 불합격 대책
 - [2.4GHz BLE 무선 제품 개발](https://31ns.kr/2.4ghz.html): 멀티벤더 칩 · 모듈 검토, 회로 · 안테나 설계, VNA 튜닝, 인증 대응

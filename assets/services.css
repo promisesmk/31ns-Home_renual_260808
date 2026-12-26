@@ -57,3 +57,32 @@
 .doc-cta-actions{display:flex;flex-direction:column;align-items:flex-end;gap:12px;flex-shrink:0}
 .doc-cta-link{color:#d7d7de;font-size:13px}
 @media(max-width:767px){.svc-part{padding:36px 22px 32px;border-radius:16px;margin-top:56px}.svc-part-lead{font-size:15px}.svc-part-lead br{display:none}.doc-cta-actions{align-items:flex-start}}
+/* 2026-12-26: 목차 바 · 진행 방법 묶음 · 한 줄 제목 */
+.svc-toc-bar{position:sticky;top:var(--header-height);z-index:40;background:rgba(255,255,255,.94);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid #dedee4}
+.svc-toc-bar .shell{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;padding:10px 0}
+.svc-toc-bar .shell::-webkit-scrollbar{display:none}
+.svc-toc-bar a{flex:none;font-size:13px;font-weight:500;color:#5d5d66;padding:8px 14px;border-radius:99px;white-space:nowrap;transition:background .15s,color .15s}
+.svc-toc-bar a:hover{background:#efeff3;color:#1d1d1f}
+.svc-toc-bar a[aria-current=location]{background:#1d1d1f;color:#fff}
+.resource-page main section[id]{scroll-margin-top:calc(var(--header-height) + 64px)}
+.resource-page .wireless-section h2{font-size:clamp(26px,2.6vw,34px);line-height:1.35;word-break:keep-all;text-wrap:balance;max-width:22em}
+.svc-how-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;margin-top:44px}
+.svc-sub{font-size:17px;font-weight:600;margin:0}
+.svc-how-grid .svc-toc{margin-top:16px}
+.svc-how-grid .svc-files{grid-template-columns:1fr;margin-top:16px}
+.svc-more{margin-top:16px;border:1px solid #d8d8e0;border-radius:12px;background:#fff}
+.svc-more summary{padding:14px 18px;font-size:14px;font-weight:550;cursor:pointer}
+.svc-more .svc-table-wrap{margin:0;border:0;border-top:1px solid #e3e3ea;border-radius:0 0 12px 12px}
+@media(max-width:1023px){.svc-how-grid{grid-template-columns:1fr;gap:32px}}
+#how .wireless-workflow,#coverage .wireless-workflow{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:0 24px;margin-top:32px}
+#how .wireless-workflow li,#coverage .wireless-workflow li{flex-direction:column;gap:10px;padding:22px 0}
+#how .wireless-workflow .step-number,#coverage .wireless-workflow .step-number{font-size:18px;min-width:0}
+#how .wireless-workflow h3,#coverage .wireless-workflow h3{font-size:16px;margin-bottom:6px}
+#how .wireless-workflow p,#coverage .wireless-workflow p{font-size:13.5px;line-height:1.75}
+/* 목차 바: 검은 알약 대신 위 메뉴와 같은 밑줄 강조 */
+.svc-toc-bar .shell{gap:6px;padding:0}
+.svc-toc-bar a{position:relative;border-radius:0;padding:16px 12px;color:#6a6a73}
+.svc-toc-bar a:hover{background:none;color:#1d1d1f}
+.svc-toc-bar a:after{content:"";position:absolute;left:12px;right:12px;bottom:0;height:2px;background:#0f8f8f;transform:scaleX(0);transition:transform .2s}
+.svc-toc-bar a[aria-current=location]{background:none;color:#1d1d1f;font-weight:600}
+.svc-toc-bar a[aria-current=location]:after{transform:scaleX(1)}
