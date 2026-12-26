@@ -17,6 +17,7 @@ ROOT = '.'
 SRC = f'{ROOT}/content/notes'
 OUT = f'{ROOT}/notes'
 PREVIEW = '--preview' in sys.argv
+HOME_MAX = 30  # 홈 박스에 넣는 최신 글 수(그보다 오래된 글은 목록 페이지에서)
 SITE = 'https://31ns.kr'
 PRETENDARD = ('<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>'
               '<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">')
@@ -186,43 +187,47 @@ def note_page(n):
             f'<article class="article-body note-body"><div>{body_html}</div>'
             + (f'<section class="note-sources"><p class="eyebrow">참고 자료</p><ul>{sources}</ul></section>' if sources else '')
             + (f'<div class="article-related"><p class="eyebrow">함께 보면 좋은 페이지</p>{related}</div>' if related else '')
-            + f'</article></div>{cta(p, n)}</div>')
+            + f'</article></div>{cta(p, n)}</div>'
+            '<a class="note-exit" href="../" aria-label="나가기, 기술 노트 목록으로">나가기</a>')
     title = f'{n["title"]} | 31NS-Tech 기술 노트'
     return page(p, title, n['description'], main, n['status'] != 'published')
 
 
 def list_page(notes):
     p = '../'
-    cards = ''.join(
-        f'<a href="{n["slug"]}/" class="article-card note-card"><div class="article-card-copy"><p class="eyebrow">{html.escape(n["category"])}'
-        + ('' if n['status'] == 'published' else ' · <b class="note-draft-tag">미리보기</b>')
-        + f'</p><h2>{html.escape(n["title"])}</h2><p>{html.escape(n["description"])}</p>'
-        f'<div class="article-card-bottom"><time datetime="{n["date"]}">{n["date"]}</time><span>읽기 ↗</span></div></div></a>' for n in notes)
+    rows = ''.join(
+        f'<li><a href="{n["slug"]}/"><span class="note-row-cat">{html.escape(n["category"])}' + ('' if n['status'] == 'published' else ' · <b class="note-draft-tag">미리보기</b>')
+        + f'</span><div><h2>{html.escape(n["title"])}</h2><p>{html.escape(n["description"])}</p></div>'
+        f'<time datetime="{n["date"]}">{n["date"]}</time></a></li>' for n in notes)
     empty = '<p class="empty-state">곧 첫 글이 올라옵니다.</p>' if not notes else ''
     main = (f'<section class="resource-hero"><div class="shell title-group"><nav class="breadcrumb" aria-label="현재 위치"><a href="{p}">홈</a><span aria-hidden="true">/</span><a href="{p}#technical-resources-section">기술 자료</a></nav>'
             f'<p class="eyebrow title-animate-item-1">기술 노트</p><h1 class="title-animate-item-2">현장에서 본 문제와,<br><span>바뀌는 기술의 실무 해설.</span></h1>'
             f'<p class="resource-lead title-animate-item-3">회로 · PCB 설계 검토, RF 측정, 인증 규정 변화를 실무 기준으로 정리합니다.</p></div></section>'
-            f'<section class="shell resource-content"><div class="collection-label"><span>전체 글</span><span>{len(notes)}편</span></div><div class="article-grid note-grid">{cards}</div>{empty}'
+            f'<section class="shell resource-content"><div class="collection-label"><span>전체 글</span><span>{len(notes)}편</span></div><ul class="note-rows">{rows}</ul>{empty}'
             f'<div class="library-crosslinks"><a href="{p}rf-faq/"><span class="eyebrow">짧은 답</span><h2>막힌 곳부터 찾아보기</h2><span>RF Q&amp;A 50선 ↗</span></a>'
             f'<a href="{p}services/product-readiness/"><span class="eyebrow">시제품 진단</span><h2>지금 보드를 검토받고 싶다면</h2><span>인증·제품화 진단 ↗</span></a></div></section>')
     return page(p, '기술 노트 | 회로 · PCB · RF · 인증 실무 해설 — 31NS-Tech', '회로 · PCB 설계 검토, RF 전도 측정, KC · FCC · CE 인증 규정 변화를 하드웨어 개발 실무 기준으로 정리한 31NS-Tech 기술 노트.', main, False)
 
 
 def home_block(notes):
-    """홈 '기술 노트' 자리(<!-- notes:start --> ~ <!-- notes:end -->)에 최신 글 3편을 넣습니다."""
+    """홈 '기술 노트' 자리(<!-- notes:start --> ~ <!-- notes:end -->)에 글 목록 박스를 넣습니다.
+
+    박스 안에서 스크롤되고, 제목을 누르면 그 글로, 빈 곳을 누르면 목록 페이지(notes/)로 갑니다.
+    """
     path = f'{ROOT}/index.html'
     s = open(path, encoding='utf-8').read()
     if '<!-- notes:start -->' not in s:
         return
     if notes:
-        cards = ''.join(f'<a class="home-note" href="notes/{n["slug"]}/"><p class="home-note-cat">{html.escape(n["category"])}</p>'
-                        f'<h3>{html.escape(n["title"])}</h3><p>{html.escape(n["description"])}</p><time datetime="{n["date"]}">{n["date"]}</time></a>' for n in notes[:3])
-        block = f'<div class="home-notes">{cards}</div>'
+        rows = ''.join(f'<li><span class="home-note-cat">{html.escape(n["category"])}</span><div><h3><a href="notes/{n["slug"]}/">{html.escape(n["title"])}</a></h3>'
+                       f'<p>{html.escape(n["description"])}</p></div><time datetime="{n["date"]}">{n["date"]}</time></li>' for n in notes[:HOME_MAX])
+        block = ('<div class="home-notes" role="region" aria-label="기술 노트 목록" tabindex="0"><div class="home-notes-inner">'
+                 f'<a class="home-notes-all" href="notes/" aria-label="기술 노트 전체 목록 보기" tabindex="-1"></a><ul>{rows}</ul></div></div>')
     else:
         block = '<p class="home-notes-empty">곧 첫 글이 올라옵니다.</p>'
     s = re.sub(r'<!-- notes:start -->.*?<!-- notes:end -->', lambda m: f'<!-- notes:start -->{block}<!-- notes:end -->', s, flags=re.S)
     open(path, 'w', encoding='utf-8').write(s)
-    print('ok index.html (홈 기술 노트)', min(len(notes), 3), '편')
+    print('ok index.html (홈 기술 노트)', min(len(notes), HOME_MAX), '편')
 
 
 def main():
