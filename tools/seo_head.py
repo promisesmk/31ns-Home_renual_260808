@@ -245,8 +245,8 @@ def graph_for(path):
 
 # Sitemap lastmod: only where the content change date is known (YYYY-MM-DD). Pages not listed get no lastmod.
 LASTMOD = {
-    'index.html': '2026-12-26',
-    'en/index.html': '2026-12-26',
+    'index.html': '2026-12-27',
+    'en/index.html': '2026-12-27',
     '2.4ghz.html': '2026-12-06',
     'en/2.4ghz.html': '2026-12-06',
     'rf-faq/index.html': '2026-12-06',
