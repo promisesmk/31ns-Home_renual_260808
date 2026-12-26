@@ -1,0 +1,27 @@
+/* 기술 노트 (tools/build_notes.py가 만드는 글 · 목록 페이지) — resources.css의 article-* 위에 덧붙임 */
+.note-body h3{font-size:19px;line-height:1.5;margin:32px 0 10px;color:#25252b}
+.note-body ol{padding-left:22px;list-style:decimal;margin:24px 0}
+.note-body li{margin-bottom:12px}
+.note-body code{font:500 .88em/1.6 ui-monospace,SFMono-Regular,Menlo,monospace;background:#f1f1f4;border-radius:5px;padding:2px 6px;color:#2b2b31}
+.note-body pre{background:#18181b;color:#e8e8ee;border-radius:10px;padding:18px 20px;overflow-x:auto;margin:24px 0}
+.note-body pre code{background:none;color:inherit;padding:0;font-size:13px}
+.note-body .table-scroll{overflow-x:auto;margin:26px 0;border:1px solid #e2e2e9;border-radius:10px}
+.note-body table{width:100%;border-collapse:collapse;font-size:14px;line-height:1.7}
+.note-body th{background:#f5f5f7;text-align:left;font-weight:600;color:#25252b;padding:12px 14px;border-bottom:1px solid #e2e2e9;white-space:nowrap}
+.note-body td{padding:12px 14px;border-bottom:1px solid #eeeef2;vertical-align:top}
+.note-body tr:last-child td{border-bottom:0}
+.note-body a{color:#147a7a;text-decoration:underline;text-underline-offset:3px}
+.note-callout{margin:28px 0;padding:18px 22px;border-left:3px solid #1c8585;background:#f2f8f8;border-radius:0 10px 10px 0}
+.note-callout p{margin:0!important;font-size:15px;line-height:1.85;color:#33333b}
+.note-tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.note-tags span{font-size:12px;color:#d0d0d8;border:1px solid rgba(255,255,255,.18);border-radius:99px;padding:4px 11px}
+.note-draft{display:inline-block;margin:0 0 18px;font-size:12px;font-weight:600;color:#3a2a00;background:#f2c14e;border-radius:6px;padding:5px 10px}
+.note-draft-tag{color:#b07d12;font-weight:600}
+.note-sources{margin-top:40px;padding-top:24px;border-top:1px solid #e2e2e9}
+.note-sources ul{list-style:none;padding:0;margin:12px 0 0}
+.note-sources li{font-size:13px;line-height:1.8;margin-bottom:6px}
+.note-card .article-card-copy{padding:30px 32px}
+.note-card h2{font-size:22px}
+@media(max-width:767px){.note-body h3{font-size:17px}.note-body table{font-size:13px}.note-card .article-card-copy{padding:24px 22px}}
+.note-body h3{font-weight:600}
+.resource-page .collection-label{font-family:inherit;letter-spacing:.02em;font-size:12px}

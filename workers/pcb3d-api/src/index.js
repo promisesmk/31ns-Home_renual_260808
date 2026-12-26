@@ -15,6 +15,8 @@
 //   GET  /admin              list of posts (HTTP Basic, password = ADMIN_SECRET)
 //   GET/POST /admin/notify   send the new-version notice to subscribers, once per release tag (HTTP Basic)
 //   GET/POST /admin/cancel-notice?tag=&t= stop the automatic notice for one release (signed link in the preview mail)
+//   GET/POST /admin/notes-approve?pr=&sha=&exp=&t= publish one Technical Notes draft = merge its pull request
+//                            (signed link in the draft mail; bound to one commit and an expiry; GET never publishes)
 // Cron: personal data (email, company) is cleared after RETENTION_DAYS; old codes are deleted.
 //   Update-notice subscribers (opt-in) are kept until they unsubscribe.
 //   New release: the first daily run mails a preview to ADMIN_EMAIL; a run at least NOTICE_DELAY_HOURS later
@@ -154,30 +156,34 @@ function pemToPkcs8(pem) {
   return out;
 }
 
-let appTokenCache = null; // { token, expiresAt(ms) } — 같은 Worker 인스턴스 안에서만 재사용
+const appTokenCache = new Map(); // 앱 번호:설치 번호 → { token, expiresAt(ms) } — 같은 Worker 인스턴스 안에서만 재사용
 
-async function appInstallationToken(env) {
-  if (appTokenCache && appTokenCache.expiresAt - Date.now() > 5 * 60 * 1000) return appTokenCache.token;
+async function appInstallationToken({ appId, installationId, privateKey }) {
+  const cacheKey = `${appId}:${installationId}`;
+  const cached = appTokenCache.get(cacheKey);
+  if (cached && cached.expiresAt - Date.now() > 5 * 60 * 1000) return cached.token;
   const iat = Math.floor(Date.now() / 1000) - 60;
   const header = ghB64urlText(JSON.stringify({ alg: 'RS256', typ: 'JWT' }));
-  const payload = ghB64urlText(JSON.stringify({ iat, exp: iat + 9 * 60, iss: String(env.GITHUB_APP_ID) }));
-  const key = await crypto.subtle.importKey('pkcs8', pemToPkcs8(env.GITHUB_APP_PRIVATE_KEY),
+  const payload = ghB64urlText(JSON.stringify({ iat, exp: iat + 9 * 60, iss: String(appId) }));
+  const key = await crypto.subtle.importKey('pkcs8', pemToPkcs8(privateKey),
     { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' }, false, ['sign']);
   const sig = await crypto.subtle.sign('RSASSA-PKCS1-v1_5', key, new TextEncoder().encode(`${header}.${payload}`));
-  const res = await fetch(`https://api.github.com/app/installations/${env.GITHUB_APP_INSTALLATION_ID}/access_tokens`, {
+  const res = await fetch(`https://api.github.com/app/installations/${installationId}/access_tokens`, {
     method: 'POST',
     headers: { Authorization: `Bearer ${header}.${payload}.${ghB64url(sig)}`, Accept: 'application/vnd.github+json',
       'X-GitHub-Api-Version': '2022-11-28', 'User-Agent': 'pcb3d-api (31ns.kr)' }
   });
   if (!res.ok) throw new Error(`github app token ${res.status}: ${(await res.text()).slice(0, 200)}`);
   const data = await res.json();
-  appTokenCache = { token: data.token, expiresAt: Date.parse(data.expires_at) || Date.now() + 50 * 60 * 1000 };
+  appTokenCache.set(cacheKey, { token: data.token, expiresAt: Date.parse(data.expires_at) || Date.now() + 50 * 60 * 1000 });
   return data.token;
 }
 
 async function githubHeaders(env, accept) {
   const useApp = env.GITHUB_APP_ID && env.GITHUB_APP_INSTALLATION_ID && env.GITHUB_APP_PRIVATE_KEY;
-  const token = useApp ? await appInstallationToken(env) : env.GITHUB_TOKEN;
+  const token = useApp ? await appInstallationToken({
+    appId: env.GITHUB_APP_ID, installationId: env.GITHUB_APP_INSTALLATION_ID, privateKey: env.GITHUB_APP_PRIVATE_KEY
+  }) : env.GITHUB_TOKEN;
   return { Authorization: `Bearer ${token}`, Accept: accept,
     'X-GitHub-Api-Version': '2022-11-28', 'User-Agent': 'pcb3d-api (31ns.kr)' };
 }
@@ -864,6 +870,75 @@ async function handleNotify(request, env) {
 <p><a href="/admin">← 신청 · 문의 목록</a></p>`);
 }
 
+// ---------- technical notes: approve a draft (merge its pull request) ----------
+
+// 글을 만들 때 바뀌는 파일만 허용합니다. 코드 · 설정이 섞인 요청은 GitHub에서 직접 승인해야 합니다.
+// tools/notes_mail.py의 APPROVABLE과 같은 규칙이어야 합니다.
+const NOTE_FILES = /^(content\/notes\/[\w.-]+\.md|notes\/([\w-]+\/)?index\.html|index\.html|sitemap\.xml|tools\/notes_index\.json)$/;
+
+async function notesGithub(env, path, init = {}) {
+  const token = await appInstallationToken({
+    appId: env.NOTES_APP_ID, installationId: env.NOTES_APP_INSTALLATION_ID, privateKey: env.NOTES_APP_PRIVATE_KEY
+  });
+  return fetch(`https://api.github.com/repos/${env.NOTES_REPO}${path}`, {
+    ...init,
+    headers: { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github+json', 'Content-Type': 'application/json',
+      'X-GitHub-Api-Version': '2022-11-28', 'User-Agent': 'pcb3d-api (31ns.kr)' }
+  });
+}
+
+async function handleNotesApprove(request, env) {
+  const q = new URL(request.url).searchParams;
+  const [pr, sha, exp] = ['pr', 'sha', 'exp'].map((k) => q.get(k) || '');
+  const wellFormed = /^\d{1,7}$/.test(pr) && /^[0-9a-f]{40}$/.test(sha) && /^\d{10}$/.test(exp);
+  if (!wellFormed || !env.NOTES_APPROVE_SECRET
+    || !safeEqual(q.get('t') || '', await hmac(env.NOTES_APPROVE_SECRET, `notes-approve:${pr}:${sha}:${exp}`))) {
+    return page(403, '권한이 없습니다', '<p>메일의 버튼으로 다시 열어 주세요.</p>');
+  }
+  if (Number(exp) * 1000 < now()) {
+    return page(410, '기한이 지난 버튼입니다', '<p>글은 공개되지 않았습니다. 새 메일을 요청하거나 GitHub에서 승인해 주세요.</p>');
+  }
+  const prUrl = `https://github.com/${env.NOTES_REPO}/pull/${pr}`;
+  const github = `<p><a href="${esc(prUrl)}">GitHub에서 보기</a></p>`;
+  if (!env.NOTES_APP_ID || !env.NOTES_APP_INSTALLATION_ID || !env.NOTES_APP_PRIVATE_KEY) {
+    return page(503, '아직 준비 중입니다', `<p>승인 권한이 연결되지 않았습니다. 이번 글은 GitHub에서 승인해 주세요.</p>${github}`);
+  }
+  const res = await notesGithub(env, `/pulls/${pr}`);
+  if (!res.ok) throw new Error(`notes pull ${res.status}`);
+  const pull = await res.json();
+  const title = esc(String(pull.title || '').replace(/^기술 노트:\s*/, ''));
+  const live = `<p><a href="${esc(env.SITE_ORIGIN)}/notes/">31ns.kr 기술 노트 열기</a></p>`;
+
+  if (pull.merged) return page(200, '이미 공개한 글입니다', `<p class="box">${title}</p>${live}`);
+  if (pull.state !== 'open') return page(409, '닫힌 요청입니다', `<p>이 글은 공개되지 않았습니다.</p>${github}`);
+  if (pull.head?.sha !== sha) {
+    return page(409, '메일을 보낸 뒤 글이 바뀌었습니다', `<p>공개하지 않았습니다. 가장 최근에 받은 메일의 버튼을 눌러 주세요.</p>${github}`);
+  }
+  let allowed = pull.base?.ref === 'main' && pull.head?.repo?.full_name === env.NOTES_REPO
+    && /^notes\//.test(pull.head?.ref || '') && pull.changed_files > 0 && pull.changed_files <= 100;
+  if (allowed) {
+    const filesRes = await notesGithub(env, `/pulls/${pr}/files?per_page=100`);
+    if (!filesRes.ok) throw new Error(`notes files ${filesRes.status}`);
+    const files = await filesRes.json();
+    allowed = files.every((f) => NOTE_FILES.test(f.filename) && ['added', 'modified'].includes(f.status))
+      && files.some((f) => f.filename.startsWith('content/notes/'));
+  }
+  if (!allowed) return page(409, 'GitHub에서 승인해 주세요', `<p>글이 아닌 변경이 함께 들어 있어 여기서는 공개할 수 없습니다.</p>${github}`);
+
+  if (request.method === 'POST') {
+    // sha를 함께 보내므로, 그사이 글이 바뀌었으면 GitHub가 거절합니다.
+    const merge = await notesGithub(env, `/pulls/${pr}/merge`, { method: 'PUT', body: JSON.stringify({ sha, merge_method: 'merge' }) });
+    if (!merge.ok) {
+      console.log(`[notes approve] pr ${pr} merge ${merge.status}: ${(await merge.text()).slice(0, 200)}`);
+      return page(409, '공개하지 못했습니다', `<p>글은 공개되지 않았습니다. GitHub에서 확인해 주세요.</p>${github}`);
+    }
+    return page(200, '승인했습니다', `<p class="box">${title}</p><p>몇 분 뒤 사이트에 공개됩니다.</p>${live}`);
+  }
+  return page(200, '이 글을 공개할까요?', `<p class="box">${title}</p>
+<form method="post"><button style="width:100%;padding:16px;font-size:18px;font-weight:600">공개하기</button></form>
+<p class="muted">누르면 몇 분 뒤 31ns.kr에 공개됩니다. 공개하지 않으려면 이 화면을 닫으세요.</p>${github}`);
+}
+
 // ---------- scheduled cleanup ----------
 
 async function cleanup(env) {
@@ -919,6 +994,7 @@ export default {
       if (path === '/admin/notify' && (request.method === 'GET' || request.method === 'POST')) return await handleNotify(request, env);
       if (path === '/unsubscribe' && (request.method === 'GET' || request.method === 'POST')) return await handleUnsubscribe(request, env);
       if (path === '/admin/cancel-notice' && (request.method === 'GET' || request.method === 'POST')) return await handleCancelNotice(request, env);
+      if (path === '/admin/notes-approve' && (request.method === 'GET' || request.method === 'POST')) return await handleNotesApprove(request, env);
       if (path === '/robots.txt') return new Response('User-agent: *\nDisallow: /\n');
       return new Response('Not found', { status: 404 });
     } catch (e) {

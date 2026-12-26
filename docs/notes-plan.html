@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>기술 노트 기획서 — 31NS-Tech</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+:root{--ink:#1d1d1f;--muted:#5f5f68;--line:#e3e3ea;--teal:#1c8585}
+*{box-sizing:border-box}body{margin:0;font-family:"Pretendard Variable",Pretendard,-apple-system,sans-serif;color:var(--ink);background:#f5f5f7;line-height:1.75;word-break:keep-all}
+.wrap{max-width:960px;margin:0 auto;padding:56px 28px 96px}
+header{background:#111113;color:#f5f5f7}header .wrap{padding:56px 28px 48px}
+.kicker{font-size:13px;font-weight:600;color:#6fd3d3;margin:0 0 14px}
+h1{font-size:40px;line-height:1.3;letter-spacing:-.04em;margin:0 0 16px}h1 span{color:#9a9aa4}
+.lead{font-size:17px;color:#c4c4cc;margin:0}
+.meta{margin-top:24px;font-size:13px;color:#8e8e98}
+section{background:#fff;border:1px solid var(--line);border-radius:18px;padding:34px 36px;margin-top:20px}
+h2{font-size:23px;letter-spacing:-.03em;margin:0 0 6px}h2 small{font-size:13px;color:var(--teal);font-weight:600;display:block;margin-bottom:6px;letter-spacing:0}
+h3{font-size:16px;margin:22px 0 8px}
+p{margin:10px 0}.muted{color:var(--muted)}
+ul,ol{padding-left:20px;margin:10px 0}li{margin:6px 0}
+table{width:100%;border-collapse:collapse;font-size:14px;margin:14px 0}th,td{border-bottom:1px solid var(--line);padding:10px 12px;text-align:left;vertical-align:top}th{background:#f5f5f7;font-weight:600}
+.flow{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:18px 0}
+.flow div{background:#f5f5f7;border-radius:12px;padding:14px;font-size:13px;line-height:1.6}
+.flow b{display:block;font-size:14px;margin-bottom:4px}.flow .me{background:#fff4d6;border:1px solid #f0d48a}
+.who{font-size:11px;font-weight:700;color:var(--teal)}.flow .me .who{color:#9a6b00}
+.callout{border-left:3px solid var(--teal);background:#f2f8f8;padding:14px 18px;border-radius:0 10px 10px 0;margin:16px 0}
+.warn{border-left-color:#c0392b;background:#fbf1ef}
+.decide li{margin:10px 0}.decide b{color:var(--teal)}
+code{background:#f1f1f4;border-radius:5px;padding:1px 6px;font-size:.9em}
+a{color:var(--teal)}
+@media(max-width:760px){.flow{grid-template-columns:1fr}h1{font-size:30px}section{padding:24px 20px}}
+</style></head><body>
+<header><div class="wrap">
+<p class="kicker">기획서 · 검토용</p>
+<h1>기술 노트<br><span>검색으로 찾아오게 만드는 실무 글.</span></h1>
+<p class="lead">31ns.kr에 기술 글을 꾸준히 올려, 회로 · PCB · RF · 인증 문제를 검색하는 사람을 홈페이지로 데려오고 상담으로 잇는 계획입니다.</p>
+<p class="meta">작성 2026-12-26 · 미리보기: <a href="/notes/" style="color:#6fd3d3">기술 노트 목록</a> · <a href="/notes/erc-drc-pass-pin-mismatch/" style="color:#6fd3d3">샘플 글</a></p>
+</div></header>
+<main class="wrap">
+
+<section><h2><small>1</small>목표와 판단 기준</h2>
+<ul>
+<li><b>목표</b>: 구글에서 "ERC 통과 동작 안 함", "KC 전파인증 절차", "BLE 통신 거리 짧음" 같은 문제를 검색한 사람이 31ns.kr 글을 읽고, 진단 · 인증 대응 상담으로 넘어오게 합니다.</li>
+<li><b>성과 확인</b>(매달 한 번)
+<ul><li>Search Console: 기술 노트 페이지의 검색 노출 수 · 클릭 수, 어떤 검색어로 들어왔는지</li>
+<li>Google Analytics: 기술 노트 방문 수, 글에서 상담 버튼을 누른 수</li></ul></li>
+<li><b>기대치</b>: 새 글이 검색에 자리 잡는 데는 보통 몇 주에서 몇 달이 걸립니다. 6개월 정도 꾸준히 올린 뒤 효과를 판단하는 것이 현실적입니다.</li>
+</ul></section>
+
+<section><h2><small>2</small>어디에, 어떻게 보이나</h2>
+<table>
+<tr><th>위치</th><th>내용</th></tr>
+<tr><td>글 목록</td><td><code>31ns.kr/notes/</code> — 최신 글 순서 카드 목록</td></tr>
+<tr><td>글 한 편</td><td><code>31ns.kr/notes/영문-주소/</code> — 제목, 요약, 날짜, 태그, 목차, 본문(표 · 그림 · 순서 목록), 참고 자료, 관련 페이지, 상담 버튼</td></tr>
+<tr><td>들어가는 길</td><td>홈 "기술 자료 · 무료 도구" 섹션 맨 아래 "기술 노트"(최신 글 3편 자동 표시, 순서: 무료 도구 → 기술 자료 → 기술 노트), 모든 한국어 페이지 푸터의 "자료 → 기술 노트"</td></tr>
+<tr><td>검색 정보</td><td>글마다 검색엔진용 글 정보(작성일 · 수정일 · 작성자), 사이트맵, 위치 표시(홈 › 기술 자료 › 기술 노트)를 <b>자동으로</b> 넣습니다</td></tr>
+<tr><td>언어</td><td>처음에는 <b>한국어만</b>. 3개월 뒤 반응을 보고 영어 판을 정합니다</td></tr>
+</table>
+<p class="muted">공개 전 글(초안 · 검토 중)은 사이트에 올라가지 않습니다. 로컬 미리보기에서만 노란 "미리보기" 표시와 함께 보입니다.</p>
+</section>
+
+<section><h2><small>3</small>어떤 글을 쓰나</h2>
+<table>
+<tr><th>종류</th><th>비중</th><th>예</th><th>이유</th></tr>
+<tr><td><b>실무 문제 해결</b></td><td>약 70%</td><td>"ERC · DRC는 통과했는데 동작하지 않는 이유"</td><td>검색하는 사람이 바로 지금 겪는 문제. 진단 서비스와 곧장 이어짐</td></tr>
+<tr><td><b>규정 · 기술 변화 해설</b></td><td>약 30%</td><td>"KC 전파인증 절차 한눈에", 새 무선 칩이 설계에 주는 영향</td><td>"최신 트렌드"를 일반 뉴스가 아니라 <b>내 제품에 무슨 영향인지</b>로 풀어 차별화</td></tr>
+<tr><td><b>도구 사용법</b></td><td>요청 시</td><td>PCB 3D Builder로 STEP 만들기, PCB Viewer 공개 후 사용법</td><td>비중을 정하지 않고, 대표님이 요청할 때만 씀</td></tr>
+</table>
+<h3>주제를 고르는 기준 (셋 다 맞아야 씀)</h3>
+<ol><li>실제로 검색하는 질문인가 (검색어 도구 · 검색 제안어로 확인)</li>
+<li>31NS-Tech가 직접 해 봤거나 측정할 수 있는 내용인가</li>
+<li>진단 · 인증 대응 · RF 측정 · 설계 중 하나로 이어지는가</li></ol>
+<h3>쓰지 않는 것 (지금 홈페이지와 같은 원칙)</h3>
+<ul><li>가격 · 고객사 이름 · 실적 수치 · 처리 기간</li>
+<li>확인하지 않은 규정을 단정하는 문장 — 출처를 달고, 확실하지 않으면 "확인이 필요합니다"로 씀</li>
+<li>보드 이름 · 날짜 실크처럼 프로젝트를 알아볼 수 있는 사진</li>
+<li>다른 회사 비방, 측정 능력 과장(VNA는 협력 업체 장비, 시험 판정은 공인 시험기관)</li></ul>
+</section>
+
+<section><h2><small>4</small>처음 석 달 주제 후보 (12편 중 6~7편)</h2>
+<p class="muted">모두 지금 홈페이지에 이미 실린 내용을 실무 글로 풀어 쓰는 주제라, 새로 지어낼 사실이 없습니다.</p>
+<table>
+<tr><th>#</th><th>제목(가안)</th><th>종류</th><th>이어지는 페이지</th></tr>
+<tr><td>1</td><td>ERC · DRC는 통과했는데, 보드가 동작하지 않는 이유 <b>(샘플 완성)</b></td><td>문제 해결</td><td>진단</td></tr>
+<tr><td>2</td><td>참조 회로대로 만들었는데 부품이 버티지 못할 때 — 정격 전압 · 전류 확인법</td><td>문제 해결</td><td>진단</td></tr>
+<tr><td>3</td><td>조립된 보드에서 부품이 90° · 180° 돌아가 있을 때 — 좌표 파일 회전 기준</td><td>문제 해결</td><td>진단</td></tr>
+<tr><td>4</td><td>인증 받은 무선 모듈을 썼는데, 완제품 시험이 남는 경우</td><td>규정 해설</td><td>인증 대응</td></tr>
+<tr><td>5</td><td>BLE 통신 거리가 짧고 자주 끊길 때 확인할 것</td><td>문제 해결</td><td>RF 측정</td></tr>
+<tr><td>6</td><td>2.4GHz 안테나 주변에 두면 안 되는 것들 — 배치 금지 영역</td><td>문제 해결</td><td>진단 · 2.4GHz</td></tr>
+<tr><td>7</td><td>RF 전도 측정 결과서 읽는 법 — 송신 출력 · 고조파 · 스퓨리어스</td><td>기술 해설</td><td>RF 측정</td></tr>
+<tr><td>8</td><td>스위칭 전원 노이즈가 무선 성능을 떨어뜨리는 경로</td><td>문제 해결</td><td>진단</td></tr>
+<tr><td>9</td><td>KC 전파인증, 대상 판정부터 시험까지 한눈에</td><td>규정 해설</td><td>인증 대응</td></tr>
+<tr><td>10</td><td>인증 시험에서 불합격했을 때, 재시험 전에 할 일</td><td>문제 해결</td><td>인증 대응</td></tr>
+<tr><td>11</td><td>KiCad로 만든 시제품을 국내 양산으로 옮길 때 알아 둘 것</td><td>문제 해결</td><td>진단</td></tr>
+<tr><td>12</td><td>PCB 3D Builder로 기구 설계용 STEP 만들기 <span class="muted">(요청 시)</span></td><td>도구</td><td>PCB 3D Builder</td></tr>
+</table>
+<p>석 달 뒤부터는 자동 수집한 새 소식(칩 제조사 발표, 인증 규정 변경 등) 중에서 기준에 맞는 것을 섞습니다.</p>
+</section>
+
+<section><h2><small>5</small>글 한 편의 모양</h2>
+<ul><li><b>분량</b>: 한국어 1,500~3,000자. 짧게 끝나는 질문은 RF Q&amp;A에 넣고, 기술 노트는 "끝까지 읽으면 혼자 확인할 수 있는" 깊이로 씁니다.</li>
+<li><b>순서</b>: 겪는 증상 → 왜 생기는지 → 확인 순서(번호 목록) → 진단에서 보는 것 → 상담 버튼</li>
+<li><b>꼭 넣는 것</b>: 표나 그림 1개 이상, 규정 · 수치를 쓸 때는 참고 자료 링크, 관련 페이지 링크 2개</li>
+<li><b>가능하면 넣는 것</b>: 대표님의 실측 화면 · 작업 사진 1장, 현장에서 겪은 한 줄. 구글이 가장 높게 보는 "직접 해 본 사람의 글" 신호입니다.</li></ul>
+<p class="muted">글은 <code>content/notes/날짜-주소.md</code> 파일 하나로 씁니다. 맨 위에 제목 · 요약 · 날짜 · 분류 · 태그 · 공개 여부를 적고, 본문은 간단한 문서 형식(마크다운)입니다. 페이지 디자인 · 검색 정보 · 목록 · 사이트맵은 도구가 자동으로 만듭니다.</p>
+</section>
+
+<section><h2><small>6</small>자동화 흐름 — 컴퓨터가 꺼져 있어도 돌아갑니다</h2>
+<div class="flow">
+<div><span class="who">자동 · 격주 토 09:00</span><b>① 주제 고르기</b>후보 목록과 새 소식 중 기준에 맞는 1개 선택, 검색어 확인</div>
+<div><span class="who">자동</span><b>② 초안 쓰기</b>글 파일 작성, 참고 자료 링크, 확인이 필요한 문장 표시, 페이지 생성 · 검사</div>
+<div><span class="who">자동</span><b>③ 메일 발송</b>GitHub에 승인 요청(Pull Request)을 올리고, <b>글 전체를 메일로</b> 보냄</div>
+<div class="me"><span class="who">대표님 · 5~10분</span><b>④ 메일로 읽고 승인</b>메일에서 글을 읽고 "확인 · 승인하기"를 눌러 GitHub에서 Merge. 고칠 곳은 댓글로</div>
+<div><span class="who">자동</span><b>⑤ 공개</b>승인 즉시 배포, 사이트맵 갱신, 검색엔진 알림</div>
+</div>
+<ul><li><b>승인하지 않은 글은 절대 공개되지 않습니다.</b> 마음에 안 들면 요청을 닫으면 끝입니다.</li>
+<li>댓글로 "이 부분을 이렇게 바꿔 줘"라고 남기면, 자동 작업이 고친 판을 다시 올리게 할 수 있습니다(2단계에서 추가).</li>
+<li>①~③은 Claude의 클라우드 예약 작업(Anthropic 서버), ⑤는 GitHub 서버에서 돌아갑니다. 대표님 컴퓨터는 필요 없습니다.</li>
+<li>직접 쓰고 싶은 글은 지금처럼 이 작업 창에서 저에게 요청하시면 같은 형식으로 만듭니다.</li></ul>
+<div class="callout warn"><b>완전 자동 게시는 하지 않습니다.</b> 구글은 사람이 검토하지 않고 대량으로 만든 글을 스팸 정책("대규모 콘텐츠 남용")으로 제재합니다. 비슷비슷한 글이 쌓이면 지금 노출되는 진단 페이지까지 평가가 떨어질 수 있어, ④ 승인 단계는 빼지 않는 것을 원칙으로 합니다.</div>
+</section>
+
+<section><h2><small>7</small>품질 장치</h2>
+<ul><li><b>자동 작업 규칙</b>: 3장의 "쓰지 않는 것"을 자동 작업 지시문에 넣고, 수치 · 규정에는 출처가 없으면 쓰지 않게 합니다. 자신 없는 문장은 승인 요청에 "확인 필요"로 따로 목록을 붙입니다.</li>
+<li><b>자동 검사</b>: 글 형식(제목 · 날짜 · 주소), 깨진 링크, 태그 짝을 검사해 통과한 것만 승인 요청을 올립니다.</li>
+<li><b>겹침 방지</b>: 이미 쓴 글 · RF Q&amp;A와 주제가 겹치면 새로 쓰지 않고 기존 글 보강을 제안합니다.</li>
+<li><b>고친 글</b>: 내용을 고치면 수정일이 바뀌고 검색엔진에 다시 알립니다.</li></ul>
+</section>
+
+<section><h2><small>8</small>준비물과 비용</h2>
+<table>
+<tr><th>항목</th><th>내용</th></tr>
+<tr><td>Claude 요금제</td><td>클라우드 예약 작업이 대표님 요금제 사용량에서 차감됩니다. 격주 1편이면 부담은 작지만 0원은 아닙니다.</td></tr>
+<tr><td>GitHub 연결</td><td>Claude GitHub 앱을 이 저장소에 한 번 연결(설정할 때 화면 보며 안내)</td></tr>
+<tr><td>메일</td><td>상담 문의 메일과 같은 Resend 서비스로 보냄. GitHub 저장소에 비밀값 <code>RESEND_API_KEY</code> 등록이 필요(한 번만). 받는 주소: nskim@31ns.kr</td></tr>
+<tr><td>배포 설정</td><td>글이 main에 들어오면(= Merge) 바로 배포되도록 추가함. 다른 변경은 지금처럼 매일 03:00 또는 수동 배포</td></tr>
+</table></section>
+
+<section><h2><small>9</small>진행 순서</h2>
+<ol><li><b>지금</b>: 이 기획서와 샘플 글 1편 검토 · 확정 (기능은 로컬에 만들어져 있음)</li>
+<li><b>확정 후</b>: 글쓰기 기능 커밋 · 배포. 샘플 글은 대표님이 승인하시면 첫 글로 공개</li>
+<li><b>1~2주</b>: 2~3편을 이 작업 창에서 함께 써서 글의 기준(말투 · 깊이)을 맞춤</li>
+<li><b>2~3주</b>: 클라우드 예약 작업 · 승인 후 배포 설정, 첫 자동 초안 받기</li>
+<li><b>매달</b>: 검색 노출 · 클릭 · 상담 연결을 보고 주제 비중 조정</li></ol>
+</section>
+
+<section class="decide"><h2><small>10</small>확정된 내용 (2026-12-26)</h2>
+<ol>
+<li><b>이름</b>: 기술 노트</li>
+<li><b>주기</b>: 격주 1편, <b>초안은 토요일 오전 9시</b>에 메일로</li>
+<li><b>언어</b>: 한국어로 시작</li>
+<li><b>글 종류</b>: 실무 문제 해결 · 규정 · 기술 변화 해설. 도구 사용법은 요청 시에만</li>
+<li><b>승인 후 공개</b>: Merge하면 바로</li>
+<li><b>첫 글</b>: 샘플 글로 오늘 승인 흐름(메일 → 승인 → 공개)을 시험</li>
+</ol></section>
+
+</main></body></html>

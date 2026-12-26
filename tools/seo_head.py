@@ -68,6 +68,18 @@ PAGES = {
                                                  'website', 'services/product-readiness/index.html'),
 }
 
+# 기술 노트(tools/build_notes.py가 만든 tools/notes_index.json): 공개(published)한 글이 있을 때만 목록 · 글 페이지를 추가
+try:
+    NOTES = json.load(open(f'{ROOT}/tools/notes_index.json', encoding='utf-8'))
+except FileNotFoundError:
+    NOTES = {'list': {'lastmod': None}, 'notes': []}
+if NOTES['notes']:
+    PAGES['notes/index.html'] = ('/notes/', 'ko', '기술 노트 | 회로 · PCB · RF · 인증 실무 해설 — 31NS-Tech',
+                                 '회로 · PCB 설계 검토, RF 전도 측정, KC · FCC · CE 인증 규정 변화를 하드웨어 개발 실무 기준으로 정리한 31NS-Tech 기술 노트.',
+                                 'website', None)
+for _n in NOTES['notes']:
+    PAGES[_n['path']] = (_n['url'], 'ko', _n['title'], _n['description'], 'article', None)
+
 LOCALE = {'ko': 'ko_KR', 'en': 'en_US'}
 
 
@@ -165,7 +177,7 @@ STRUCTURED['en/services/product-readiness/index.html'] = service('en/services/pr
 
 # Breadcrumbs (Home > section > page) and article types for pages without their own structured data
 CRUMB = {
-    'ko': {'home': '홈', 'cases': ('개발 사례', '/#case-studies-section'), 'res': ('기술 자료', '/#technical-resources-section'), 'pcb': ('PCB 3D Builder', '/pcb-viewer/'), 'svc': ('인증·제품화 진단', '/#review-section')},
+    'ko': {'home': '홈', 'cases': ('개발 사례', '/#case-studies-section'), 'res': ('기술 자료', '/#technical-resources-section'), 'pcb': ('PCB 3D Builder', '/pcb-viewer/'), 'svc': ('인증·제품화 진단', '/#review-section'), 'notes': ('기술 노트', '/notes/')},
     'en': {'home': 'Home', 'cases': ('Case Studies', '/en/#case-studies-section'), 'res': ('Resources', '/en/#technical-resources-section'), 'pcb': ('PCB 3D Builder', '/en/pcb-viewer/'), 'svc': ('Cert Readiness', '/en/#review-section')},
 }
 TRAIL = {  # path -> parent crumbs before the page itself
@@ -176,6 +188,10 @@ TRAIL = {  # path -> parent crumbs before the page itself
     'cases/golf-grip-sensor/index.html': ['cases'], 'en/cases/golf-grip-sensor/index.html': ['cases'],
     'services/product-readiness/index.html': [], 'en/services/product-readiness/index.html': [],
 }
+if NOTES['notes']:
+    TRAIL['notes/index.html'] = ['res']
+for _n in NOTES['notes']:
+    TRAIL[_n['path']] = ['res', 'notes']
 ARTICLE = {  # path -> (type, image)
     'cases/industrial-iot/index.html': ('Article', '/assets/cases/industrial-sensor-product.webp'),
     'en/cases/industrial-iot/index.html': ('Article', '/assets/cases/industrial-sensor-product.webp'),
@@ -250,6 +266,11 @@ LASTMOD = {
 }
 # 블로그 글: 작성일은 본문의 <time>과 같게 (기술 블로그는 2026-10-20 삭제 — 다시 만들면 여기에 추가)
 BLOG_PUBLISHED = {}
+if NOTES['notes']:
+    LASTMOD['notes/index.html'] = NOTES['list']['lastmod']
+for _n in NOTES['notes']:
+    LASTMOD[_n['path']] = _n['modified']
+    BLOG_PUBLISHED[_n['path']] = _n['published']
 for _path, _published in BLOG_PUBLISHED.items():
     _url_path, _lang, _title, _desc, _og, _alt = PAGES[_path]
     STRUCTURED[_path] = {'@context': 'https://schema.org', '@type': 'BlogPosting',
