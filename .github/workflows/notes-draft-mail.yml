@@ -1,0 +1,33 @@
+name: 기술 노트 초안 메일
+
+# 기술 노트 글(content/notes/*.md)이 들어 있는 승인 요청(Pull Request)이 열리거나 고쳐지면, 글 전체를 메일로 보냅니다.
+# 받는 사람: 저장소 변수 NOTES_MAIL_TO (없으면 nskim@31ns.kr). 메일 발송: Resend(상담 문의 메일과 같은 서비스), 비밀값 RESEND_API_KEY.
+# 다른 사람이 복사본(fork)에서 보낸 요청에는 비밀값이 전달되지 않으므로 메일이 나가지 않습니다.
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths:
+      - 'content/notes/**'
+
+permissions:
+  contents: read
+
+jobs:
+  mail:
+    if: github.event.pull_request.head.repo.full_name == github.repository && !github.event.pull_request.draft
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: 글 형식 검사
+        run: python3 tools/build_notes.py --preview > /dev/null
+      - name: 초안 메일 보내기
+        env:
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          MAIL_TO: ${{ vars.NOTES_MAIL_TO }}
+          PR_URL: ${{ github.event.pull_request.html_url }}
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          PR_BODY: ${{ github.event.pull_request.body }}
+          BASE_REF: ${{ github.event.pull_request.base.ref }}
+        run: python3 tools/notes_mail.py

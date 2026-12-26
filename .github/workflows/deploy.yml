@@ -1,8 +1,13 @@
 name: Deploy 31NS Website to GitHub Pages
 
 on:
-  # push로는 배포되지 않습니다. 대표님이 [Run workflow]를 누를 때, 그리고 매일 03:00(KST)에 main을 배포합니다.
+  # 일반 push로는 배포되지 않습니다. 대표님이 [Run workflow]를 누를 때, 그리고 매일 03:00(KST)에 main을 배포합니다.
   workflow_dispatch:
+  # 예외: 기술 노트 글(content/notes/)이 main에 들어오면(= 초안 승인 요청을 Merge하면) 바로 배포합니다.
+  push:
+    branches: [main]
+    paths:
+      - 'content/notes/**'
   # 매일 자동 배포 — 승인한 PCB 3D Builder Q&A를 다음 날 아침 공개하기 위함 (main에 이미 반영된 내용만 나감)
   schedule:
     - cron: '0 18 * * *'
@@ -28,6 +33,12 @@ jobs:
       - name: Checkout Repository
         uses: actions/checkout@v4
 
+      # 기술 노트: 글 파일(content/notes/*.md)에서 글 · 목록 · 홈 최신 글 · 검색 정보 · 사이트맵을 다시 만듭니다(공개 글만).
+      - name: Build Technical Notes
+        run: |
+          python3 tools/build_notes.py
+          python3 tools/seo_head.py > /dev/null
+
       # 빌드 도구 없는 정적 사이트 — 공개할 파일만 _site로 모읍니다(문서 · 시험 · 서버 코드 · 도구는 제외).
       - name: Collect Site Files
         run: |
@@ -39,6 +50,7 @@ jobs:
           tests/
           tools/
           workers/
+          content/
           node_modules/
           scratch/
           .gitignore
