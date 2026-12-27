@@ -736,3 +736,8 @@ html[lang=ko] .process-step .step-scope{font-family:inherit;letter-spacing:0;fon
 .review .review-actions .button-dark:hover{background:#8fe0e0;border-color:#8fe0e0}
 @media(max-width:1023px){.review-actions{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:767px){.review-bottom{margin-top:12px}.review-actions{grid-template-columns:1fr;gap:12px}.review .review-actions a{min-height:60px;padding:14px 22px}}
+/* 2026-12-27 첫 화면 설명: "ISM Band" 추가로 길어진 문장을 PC에서 한 줄로 */
+@media(min-width:1024px){html[lang=ko] .hero .hero-description{max-width:760px}}
+/* 2026-12-27 보드 8종 영상: 가장자리는 배경으로 사라지고, 설명은 영상 아래에 */
+.hero-board .hero-board-media{max-height:none;-webkit-mask-image:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent),linear-gradient(transparent,#000 4%,#000 95%,transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent),linear-gradient(transparent,#000 4%,#000 95%,transparent);mask-composite:intersect}
+.hero-board figcaption{position:relative;margin-top:12px}
