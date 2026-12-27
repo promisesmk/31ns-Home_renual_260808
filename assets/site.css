@@ -463,12 +463,12 @@ html[lang="en"] .hero h1 { letter-spacing: -.045em; }
 @media (min-width: 1024px) and (max-width: 1199px) {
   .header-inner { gap: 18px; }
   .desktop-nav { gap: 14px; }
-  .desktop-nav > a, .nav-menu-toggle { font-size: 15px; }
+  .desktop-nav > a, .nav-menu-link, .nav-menu-toggle { font-size: 15px; }
   html[lang="en"] .header-actions .label-long { display: none; }
   html[lang="en"] .header-actions .label-short { display: inline; }
   .site-header .brand-logo { width: 176px; }
   html[lang="en"] .desktop-nav { gap: 12px; }
-  html[lang="en"] .desktop-nav > a, html[lang="en"] .nav-menu-toggle { font-size: 14.5px; }
+  html[lang="en"] .desktop-nav > a, html[lang="en"] .nav-menu-link, html[lang="en"] .nav-menu-toggle { font-size: 14.5px; }
 }
 
 /* ---------- 첫 화면: '어디에서 막혀 있나요?' (2026-12-13) ----------
@@ -741,3 +741,32 @@ html[lang=ko] .process-step .step-scope{font-family:inherit;letter-spacing:0;fon
 /* 2026-12-27 보드 8종 영상: 가장자리는 배경으로 사라지고, 설명은 영상 아래에 */
 .hero-board .hero-board-media{max-height:none;-webkit-mask-image:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent),linear-gradient(transparent,#000 4%,#000 95%,transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent),linear-gradient(transparent,#000 4%,#000 95%,transparent);mask-composite:intersect}
 .hero-board figcaption{position:relative;margin-top:12px}
+/* 2026-12-27 펼침 메뉴: 이름(링크)은 섹션으로 이동, 화살표 버튼 · 마우스 올리기는 하위 메뉴 */
+.nav-menu .nav-menu-toggle{padding:0 4px 0 6px}
+.nav-menu .nav-menu-toggle::after{display:none}
+.nav-menu-panel::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:14px}
+/* 2026-12-27 진단 섹션 버튼: 진단 페이지 목차와 같은 구성(시제품 진단 / 인증 대응) */
+.review-links{display:grid;gap:32px}
+.review-links-title{display:flex;align-items:center;gap:10px;margin:0 0 14px;font-size:19px;font-weight:700;line-height:1.4;color:#6fd3d3}
+.review-links-title::before{content:"";width:4px;height:18px;border-radius:2px;background:#6fd3d3}
+.review-links ul{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:12px 16px;margin:0;padding:0;list-style:none}
+.review-links a{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:58px;padding:12px 22px;border:1.5px solid #6fd3d3;border-radius:15px;background:transparent;color:#fff;font-size:16px;font-weight:600;line-height:1.35;text-decoration:none;transition:background .2s,border-color .2s}
+.review-links a span{color:#8fe0e0;font-size:18px}
+.review-links a:hover{background:rgba(111,211,211,.12)}
+.review .review-actions{margin-top:28px}
+@media(max-width:1023px){.review-links ul{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:767px){.review-links ul{gap:10px}.review-links a{min-height:54px;padding:10px 14px;font-size:14.5px}}
+.review .review-links{margin-top:44px}
+.nav-menu-panel{background:#141417}
+html[lang=ko] .mobile-menu-group{font-family:inherit;font-size:12px;letter-spacing:0}
+main #review-section{scroll-margin-top:-20px} /* 헤더 바로 아래에서 시작(앞 섹션이 비치지 않게) */
+/* 2026-12-27 섹션 라벨(왼쪽 위 작은 글씨): 고유 색 + 점멸. 카드 안의 작은 라벨은 제외.
+   제목 등장 효과(title-slide-up)와 겹치지 않게 투명도가 아니라 글자색을 움직임. 동작 줄이기 설정이면 색만 적용 */
+main{--label:#0a7272}
+main :is(.hero,.review,.cases,.resources-dark,.resource-hero,.svc-part,.doc-cta),.tone .tone-dark{--label:#6fd3d3}
+main .eyebrow.eyebrow.eyebrow:is(.title-animate-item-1,.section-heading *,.resource-hero *,.doc-cta *){color:var(--label);font-weight:700}
+@keyframes label-blink{0%,45%,100%{color:var(--label)}72%{color:color-mix(in srgb,var(--label) 18%,transparent)}}
+@media(prefers-reduced-motion:no-preference){
+main .eyebrow.eyebrow.eyebrow:is(.title-animate-item-1,.section-heading *,.resource-hero *,.doc-cta *){animation:label-blink 1.8s ease-in-out infinite}
+main .title-animate .eyebrow.eyebrow.eyebrow.title-animate-item-1{animation:title-slide-up 650ms ease-out forwards,label-blink 1.8s ease-in-out infinite}
+}

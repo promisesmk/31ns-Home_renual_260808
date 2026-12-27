@@ -64,7 +64,7 @@
 .svc-toc-bar a{flex:none;font-size:13px;font-weight:500;color:#5d5d66;padding:8px 14px;border-radius:99px;white-space:nowrap;transition:background .15s,color .15s}
 .svc-toc-bar a:hover{background:#efeff3;color:#1d1d1f}
 .svc-toc-bar a[aria-current=location]{background:#1d1d1f;color:#fff}
-.resource-page main section[id]{scroll-margin-top:calc(var(--header-height) + 64px)}
+.resource-page main section[id]{scroll-margin-top:32px} /* html의 scroll-padding-top(헤더 + 20px)에 목차 바 높이만 보탬 */
 .resource-page .wireless-section h2{font-size:clamp(26px,2.6vw,34px);line-height:1.35;word-break:keep-all;text-wrap:balance;max-width:22em}
 .svc-how-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;margin-top:44px}
 .svc-sub{font-size:17px;font-weight:600;margin:0}

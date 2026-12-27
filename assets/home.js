@@ -133,14 +133,17 @@
     if (!event.target.closest('header')) setMenuOpen(false);
   });
 
-  // 상단 메뉴의 펼침 메뉴(PCB Tools): 누르면 열고, 바깥을 누르거나 Esc · 항목 선택 시 닫음
+  // 상단 메뉴의 펼침 메뉴(인증·제품화 진단, PCB Tools): 이름을 누르면 해당 섹션으로 이동, 마우스를 올리거나 화살표를 누르면 하위 메뉴를 열고, 벗어나거나 Esc · 항목 선택 시 닫음
   for (const navMenu of document.querySelectorAll('.nav-menu')) {
     const toggle = navMenu.querySelector('.nav-menu-toggle');
     const panel = navMenu.querySelector('.nav-menu-panel');
     if (!toggle || !panel) continue;
     const setOpen = (open) => { panel.hidden = !open; toggle.setAttribute('aria-expanded', String(open)); };
-    toggle.addEventListener('click', () => setOpen(panel.hidden));
-    for (const link of panel.querySelectorAll('a')) link.addEventListener('click', () => setOpen(false));
+    let hovering = false, closeTimer = 0;
+    navMenu.addEventListener('pointerenter', (event) => { if (event.pointerType !== 'mouse') return; hovering = true; clearTimeout(closeTimer); setOpen(true); });
+    navMenu.addEventListener('pointerleave', (event) => { if (event.pointerType !== 'mouse') return; hovering = false; closeTimer = setTimeout(() => setOpen(false), 180); });
+    toggle.addEventListener('click', () => setOpen(hovering || panel.hidden));
+    for (const link of navMenu.querySelectorAll('a')) link.addEventListener('click', () => setOpen(false));
     document.addEventListener('click', (event) => { if (!navMenu.contains(event.target)) setOpen(false); });
     navMenu.addEventListener('focusout', (event) => { if (!navMenu.contains(event.relatedTarget)) setOpen(false); });
     navMenu.addEventListener('keydown', (event) => {
