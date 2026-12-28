@@ -1,4 +1,4 @@
-# PCB 3D Builder 다운로드 서버 (Cloudflare Worker + D1). 설명: docs/PCB3D-DOWNLOAD.md
+# PCB 3D Builder · PCB Viewer-Lite 다운로드 서버 (Cloudflare Worker + D1). 설명: docs/PCB3D-DOWNLOAD.md
 name = "pcb3d-api"
 main = "src/index.js"
 compatibility_date = "2026-09-01"
@@ -19,6 +19,7 @@ SITE_ORIGIN = "https://31ns.kr"
 # 신청 API를 부를 수 있는 홈페이지 주소(쉼표 구분)
 ALLOWED_ORIGINS = "https://31ns.kr,https://www.31ns.kr,http://localhost:8000,http://127.0.0.1:8000"
 RELEASE_REPO = "promisesmk/PCB3D-Releases"
+VIEWER_RELEASE_REPO = "promisesmk/PCB-Viewer-Releases"
 ADMIN_EMAIL = "nskim@31ns.kr"
 # 메일 발신 주소(Resend에 31ns.kr 도메인 인증, 가비아 DNS 2026-10-18). 받은 사람이 답장하면 ADMIN_EMAIL로 감
 MAIL_FROM = "31NS-Tech <noreply@31ns.kr>"
@@ -34,7 +35,7 @@ NOTES_REPO = "promisesmk/31ns-Home_renual_260808"
 
 # 비밀값(이 파일에 쓰지 않음) — `npx wrangler secret put <이름>`으로 입력
 #   GITHUB_APP_ID · GITHUB_APP_INSTALLATION_ID · GITHUB_APP_PRIVATE_KEY
-#                     비공개 저장소 PCB3D-Releases 읽기용 GitHub App (권장, 만료 없음 · docs/PCB3D-DOWNLOAD.md 9장)
+#                     비공개 저장소 PCB3D-Releases · PCB-Viewer-Releases 읽기용 GitHub App (권장, 만료 없음 · docs/PCB3D-DOWNLOAD.md 9장)
 #   GITHUB_TOKEN      (예전 방식) 개인 토큰. 위 App 값이 없을 때만 씀. 만료일이 있음
 #   TURNSTILE_SECRET  Cloudflare Turnstile 비밀 키
 #   RESEND_API_KEY    알림 메일 발송(Resend) 키

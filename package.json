@@ -3,7 +3,7 @@
   "type": "module",
   "scripts": {
     "test": "node --test tests/*.test.mjs",
-    "worker": "cd workers/pcb3d-api && wrangler dev --port 8787"
+    "worker": "cd workers/pcb3d-api && wrangler dev --port 8787 --test-scheduled"
   },
   "devDependencies": {
     "wrangler": "^4.151.1"

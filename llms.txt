@@ -28,8 +28,10 @@
 - [RF·BLE 실무 Q&A 50선](https://31ns.kr/rf-faq/): 안테나, BLE 저전력, 노이즈 · 신뢰성, 인증 · 규격, 양산에 대한 실무 질문과 답변
 - [개발 사례: 산업용 설비 예측진단 센서](https://31ns.kr/cases/industrial-iot/): 진동 · 경사 · 초음파 센서, RS-485 통신
 - [개발 사례: 스마트 골프클럽 그립 센서](https://31ns.kr/cases/golf-grip-sensor/): 8채널 그립 압력, 6축 모션, BLE, 24-bit ADC
-- [PCB 3D Builder](https://31ns.kr/pcb-viewer/): PADS ASC · 거버 · DXF로 부품이 붙은 PCB 3D STEP을 만드는 무료 Windows 프로그램
-- [PCB 3D Builder 사용 가이드](https://31ns.kr/pcb-viewer/guide/)
+- [PCB 3D Builder](https://31ns.kr/pcb-3d-builder/): PADS ASC · 거버 · DXF로 부품이 붙은 PCB 3D STEP을 만드는 무료 Windows 프로그램
+- [PCB 3D Builder 사용 가이드](https://31ns.kr/pcb-3d-builder/guide/)
+- [PCB Viewer](https://31ns.kr/pcb-viewer/): CAD 프로그램 없이 PADS ASC · KiCad(6~10) · 거버 파일을 열어 부품 · 넷 찾기, 층 보기, 배선 길이, 두 판 비교를 하는 무료 Windows 프로그램
+- [PCB Viewer 사용 가이드](https://31ns.kr/pcb-viewer/guide/)
 
 ## English
 
@@ -40,4 +42,5 @@
 - [50 practical RF & BLE questions answered](https://31ns.kr/en/rf-faq/)
 - [Case study: industrial predictive maintenance sensor](https://31ns.kr/en/cases/industrial-iot/)
 - [Case study: smart golf club grip sensor](https://31ns.kr/en/cases/golf-grip-sensor/)
-- [PCB 3D Builder (free PCB to 3D STEP converter)](https://31ns.kr/en/pcb-viewer/)
+- [PCB 3D Builder (free PCB to 3D STEP converter)](https://31ns.kr/en/pcb-3d-builder/)
+- [PCB Viewer (free viewer for PADS ASC, KiCad and Gerber)](https://31ns.kr/en/pcb-viewer/)

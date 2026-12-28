@@ -556,9 +556,6 @@ h2.h2-single{font-size:clamp(30px,3.1vw,42px);line-height:1.32;letter-spacing:-.
 .tool-card p{font-size:14px;line-height:1.8;color:#b0b0b9;margin:0}
 .tool-actions{display:flex;flex-wrap:wrap;align-items:center;gap:10px 22px;margin-top:20px}
 .tool-actions .text-link{color:#e6e6ea}
-.tool-soon{border-style:dashed;border-color:#3b3b41;background:transparent}
-.tool-soon .tool-tag{color:#e2c278}
-.tool-card .tool-note{font-size:12px;color:#8e8e98;margin-top:12px}
 
 .about{background:#fff;color:var(--ink)}
 .about-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:80px;align-items:start}
@@ -573,10 +570,6 @@ h2.h2-single{font-size:clamp(30px,3.1vw,42px);line-height:1.32;letter-spacing:-.
 .about-facts dt{font-size:13px;font-weight:600;color:#3a3a40}
 .about-facts dd{margin:0;font-size:15px;line-height:1.8;color:#4a4a52}
 
-.nav-menu-soon{display:flex;flex-direction:column;gap:4px;padding:12px 14px;border-radius:8px;line-height:1.45;color:#a8a8b2;cursor:default}
-.nav-menu-soon em{font-style:normal;font-size:10.5px;font-weight:600;color:#e2c278;border:1px solid rgba(226,194,120,.45);border-radius:99px;padding:1px 7px;margin-left:6px;vertical-align:2px}
-.mobile-menu-soon{color:#8a8a94;cursor:default}
-.mobile-menu-soon span{font-size:11px;color:#e2c278;margin-left:8px}
 
 @media(max-width:1023px){
   .proof-grid{grid-template-columns:1fr}
@@ -641,7 +634,6 @@ html[lang=ko] :is(.hero-pick-tag,.proof-tag,.tools-col-label,.tool-tag,.about-pe
 .tool-card .tool-steps{grid-column:2;grid-row:1 / span 5;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin:0;padding:0 0 0 40px;border-top:0;border-left:1px solid rgba(255,255,255,.1);align-self:stretch;align-content:center}
 .tool-card .tool-steps li{grid-template-columns:1fr;row-gap:8px}
 .tool-card .tool-steps li:before{grid-row:auto;margin:0 0 4px}
-.tool-soon .tool-note{grid-column:2;grid-row:1 / span 3;align-self:center;margin:0;padding-left:40px;border-left:1px dashed #3b3b41;min-height:60px;display:flex;align-items:center}
 }
 @media(max-width:767px){.tools-layout .resource-list{grid-template-columns:1fr}}
 html[lang=ko] .process-step .step-scope{font-family:inherit;letter-spacing:0;font-size:12px}
@@ -772,3 +764,18 @@ main .title-animate .eyebrow.eyebrow.eyebrow.title-animate-item-1{animation:titl
 /* 2026-12-28 첫 화면 보드 영상: 윈도우 '애니메이션 효과'를 끈 PC에서도 재생하고, 대신 멈춤 버튼을 둔다 */
 .hero-board-toggle{padding:0 0 0 14px;border:0;border-left:1px solid #3a3a42;background:none;color:#b5b5bf;font:inherit;cursor:pointer}
 .hero-board-toggle:hover{color:#fff}
+/* 2026-12-28 도구 카드(PCB 3D Builder · PCB Viewer): 소개 | 화면 그림, 아래에 3단계 */
+.tool-card{grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);grid-template-rows:auto auto auto 1fr auto;column-gap:48px}
+.tool-card .tool-actions{grid-row:4;align-self:start}
+.tool-card .tool-shot{grid-column:2;grid-row:1 / span 4}
+.tool-shot{margin:0;aspect-ratio:16/9;border:1px solid #2d2d32;border-radius:12px;overflow:hidden;background:#101012}
+.tool-shot img{display:block;width:100%;height:100%;object-fit:contain}
+.tool-card .tool-steps{grid-column:1 / -1;grid-row:5;margin:28px 0 0;padding:26px 0 0;border-left:0;border-top:1px solid rgba(255,255,255,.1)}
+.tool-credit{margin:14px 0 0;font-size:12px;line-height:1.7;color:#8e8e98}
+.tool-credit a{color:inherit;text-decoration:underline;text-underline-offset:3px}
+@media(max-width:1023px){
+  .tool-card{grid-template-columns:minmax(0,1fr);grid-template-rows:none;padding:24px 22px}
+  .tool-card>*,.tool-card .tool-shot,.tool-card .tool-steps,.tool-card .tool-actions{grid-column:1;grid-row:auto}
+  .tool-card .tool-shot{margin-top:18px}
+  .tool-card .tool-steps{grid-template-columns:1fr;gap:14px;margin:20px 0 0;padding-top:20px}
+}

@@ -1,6 +1,6 @@
--- PCB 3D Builder 다운로드 신청 · 1회용 코드 · Q&A (Cloudflare D1)
+-- 프로그램(PCB 3D Builder · PCB Viewer-Lite) 다운로드 신청 · 1회용 코드 · Q&A (Cloudflare D1)
 -- 적용: npx wrangler d1 execute pcb3d --remote --file=schema.sql   (로컬 시험은 --local)
--- 여러 번 실행해도 안전합니다.
+-- 여러 번 실행해도 안전합니다. 2026-12-28 전에 만든 DB는 migrations/2026-12-28-products.sql을 먼저 한 번 실행합니다.
 
 -- 다운로드 신청 = 방문자가 남긴 글. 승인(approved)되고 공개 동의(publish_ok)한 글만 Q&A에 공개됩니다.
 create table if not exists requests (
@@ -17,7 +17,8 @@ create table if not exists requests (
   answer       text,                          -- 관리자 답변
   author_label text,                          -- 공개 화면의 작성자 표시(예: 전자부품 업체 엔지니어). 이메일 · 회사명은 공개하지 않음
   reviewed_at  integer,
-  ip_hash      text                           -- 신청 횟수 제한용(원래 IP는 저장하지 않음)
+  ip_hash      text,                          -- 신청 횟수 제한용(원래 IP는 저장하지 않음)
+  product      text not null default 'pcb3d'  -- 'pcb3d' | 'viewer'
 );
 create index if not exists requests_email_idx on requests (email, created_at);
 create index if not exists requests_ip_idx on requests (ip_hash, created_at);
@@ -51,14 +52,17 @@ create table if not exists inquiries (
 create index if not exists inquiries_ip_idx on inquiries (ip_hash, created_at);
 
 -- 새 버전 알림(선택 동의). 다운로드 신청의 1년 삭제와 별개로, 수신 거부(메일의 링크)할 때까지 보관합니다.
-create table if not exists subscribers (
-  email       text primary key,
+create table if not exists update_subscribers (
+  product     text not null,               -- 'pcb3d' | 'viewer'
+  email       text not null,
   lang        text not null default 'ko',
   created_at  integer not null,
-  request_id  text                         -- 동의를 받은 신청(신청이 지워져도 남음)
+  request_id  text,                        -- 동의를 받은 신청(신청이 지워져도 남음)
+  primary key (product, email)
 );
 
 -- 버전별 안내 메일 발송 기록. 같은 버전(tag)은 한 번만 보냅니다.
+-- tag: PCB 3D Builder는 릴리스 태그 그대로, PCB Viewer-Lite는 'viewer:' + 태그 (notice_plans도 같음).
 create table if not exists notices (
   tag         text primary key,
   sent_at     integer not null,

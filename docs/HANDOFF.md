@@ -59,7 +59,7 @@ npm test                    # 서버 권한 · 다운로드 규칙 자동 테스
 | RF Q&A | `rf-faq/index.html`, `en/rf-faq/index.html` |
 | 인증·제품화 진단 · 인증 대응 (2026-12-06 추가) | 진단 `services/product-readiness/index.html`, 인증 대응(KC · FCC · CE · MIC, 불합격 대책, RF 전도 측정) `services/certification/index.html`, 영어 `en/services/…`, 스타일 `assets/services.css`. 메인 상단 메뉴 첫 항목 ‘인증·제품화 진단’(영어 Cert Readiness)은 메인의 `#review-section`으로 이동. 상단 메뉴 ‘PCB Tools’는 드롭다운(PCB 3D Builder, 공개 후 PCB Viewer 추가 자리 주석 있음). 측정 표기 원칙: RF 전도 측정 · 튜닝은 자체, VNA는 협력 업체 장비, EMC · 방사는 공인 시험기관 협력. 가격 · 기간은 ‘견적 안내’로만 표기 |
 | 개발 사례 상세 페이지 | 메인 사례 카드의 ‘상세 사례 보기’에서 연결. `cases/industrial-iot/`(산업용 예측진단 센서) · `cases/golf-grip-sensor/`(SGLAB 지그립 그립 센서), 영어는 `en/cases/…`, 스타일 `assets/case.css`, 이미지 `assets/cases/`. 산업용 사례는 고객사를 S사 · L사로만 표기하고 협력사 이름 · 로고는 싣지 않음. 부품은 모델명 대신 기능(RF IC, 24-bit ADC 등)으로 표기. 원본 자료는 `scratch/case-industrial-iot/`(깃 · 배포 제외) |
-| PCB 3D Builder 소개 | `pcb-viewer/index.html`, 영어 `en/pcb-viewer/index.html` (스타일 `assets/pcb-viewer.css`). **퀵가이드(2026-10-24):** ‘02 / 퀵가이드’의 실제 화면 사진 · 문구 · 맨 위 3D 대표 그림은 소스 저장소 `promisesmk/Antigravity-Windows`의 `docs/homepage_quickguide/`(README · content.json · images)에서 가져와 `assets/pcb3d/`에 둠. 사진을 바꾸려면 그 폴더를 받아 같은 이름으로 덮어쓰고(대표 그림은 투명 PNG를 1400px WebP로 변환), 문구가 바뀌면 두 HTML의 해당 칸을 고침. 사진 확대 창은 `assets/pcb-quickguide.js`. PCB 페이지 공유 이미지는 `assets/og-pcb3d.png`(`tools/seo_head.py`의 `OG_PAGE`). 메인에는 기술 자료 아래 `#pcb-builder-section`(간단 소개 + ‘자세히 보기’)이 있고, 상단 메뉴 ‘PCB Tools’ 드롭다운의 ‘PCB 3D Builder’가 이 섹션으로 이동 |
+| PCB 3D Builder 소개 | `pcb-3d-builder/index.html`, 영어 `en/pcb-3d-builder/index.html` (스타일 `assets/pcb-viewer.css`). **퀵가이드(2026-10-24):** ‘02 / 퀵가이드’의 실제 화면 사진 · 문구 · 맨 위 3D 대표 그림은 소스 저장소 `promisesmk/Antigravity-Windows`의 `docs/homepage_quickguide/`(README · content.json · images)에서 가져와 `assets/pcb3d/`에 둠. 사진을 바꾸려면 그 폴더를 받아 같은 이름으로 덮어쓰고(대표 그림은 투명 PNG를 1400px WebP로 변환), 문구가 바뀌면 두 HTML의 해당 칸을 고침. 사진 확대 창은 `assets/pcb-quickguide.js`. PCB 페이지 공유 이미지는 `assets/og-pcb3d.png`(`tools/seo_head.py`의 `OG_PAGE`). 메인에는 기술 자료 아래 `#pcb-builder-section`(간단 소개 + ‘자세히 보기’)이 있고, 상단 메뉴 ‘PCB Tools’ 드롭다운의 ‘PCB 3D Builder’가 이 섹션으로 이동 |
 | PCB 사용 가이드 | `pcb-viewer/guide/index.html`, 영어 `en/pcb-viewer/guide/index.html` |
 | 다운로드 버튼 문구(한 · 영) | `assets/pcb-viewer.js`의 `T`, `ERRORS` |
 | PCB 소개 영상 (‘한눈에 보기’ 섹션, 과정 도식 아래) | `assets/pcb3d-demo.mp4`(배포용 사본: 소리 제거 · faststart · 원본 비율 872×652), 포스터 `assets/pcb3d-demo-poster.webp`(22.5초 장면). 원본은 `~/Desktop/pcb3d-demo.mp4`(저장소에 넣지 않음). 재생 규칙은 `assets/pcb-demo-video.js`. 영상을 바꿀 때는 같은 이름으로 교체하고, 비율이 다르면 `assets/pcb-viewer.css`의 `.pv-demo-frame` `aspect-ratio`와 HTML의 `width` · `height`도 수정 |
@@ -273,3 +273,11 @@ Sensitive로 저장한 값은 다시 볼 수 없습니다. 로컬 검증이 필�
 - **섹션 라벨**(왼쪽 위 작은 글씨): 청록색 + 1.8초 점멸(`label-blink`). 카드 안 라벨은 제외, 동작 줄이기 설정이면 색만. 어두운 섹션을 새로 만들면 `--label:#6fd3d3` 목록에 추가한다.
 - **도착 위치**: `html`의 `scroll-padding-top`이 헤더 높이를 이미 더하므로 `scroll-margin-top`에 헤더 높이를 또 더하지 않는다.
 - **보드 영상 재생**(2026-12-28): 윈도우 '애니메이션 효과'를 끈 PC(`prefers-reduced-motion: reduce`)에서 영상이 숨겨지던 규칙을 없앴다. 항상 재생하고 캡션 옆 "영상 멈춤" 버튼(`.hero-board-toggle`, `assets/home.js`)으로 멈춘다. 라벨 점멸은 이 설정을 그대로 따른다.
+
+## 20. PCB Viewer-Lite 공개 · PCB 3D Builder 주소 이동 (2026-12-28)
+
+- **주소**: PCB 3D Builder는 `/pcb-3d-builder/`(한 · 영, 가이드 · Q&A 포함)로 옮겼고, `/pcb-viewer/`는 PCB Viewer 페이지다. 사용자 결정으로 옛 주소 넘겨주기는 없다. 이 문서 앞쪽의 `pcb-viewer` 경로는 옛 기록이다.
+- **공용 파일**: `assets/pcb-viewer.js` · `assets/pcb-viewer.css`는 두 제품이 함께 쓴다(이름만 옛것). 다운로드 구역의 `data-product="viewer"`가 제품을 정한다.
+- **PCB Viewer 원고 · 그림**: 소스 저장소 `promisesmk/Antigravity-Windows`의 `docs/PCB_Viewer_홈페이지_공개.md`, `docs/pcb_viewer_images/` → `assets/pcb-viewer/*.webp`. 원고에 없는 기능은 쓰지 않는다. 그림이 있는 페이지에는 예제 보드 출처를 남긴다.
+- **홈**: `#pcb-builder-section` 아래 `#pcb-viewer-section`. 두 카드는 같은 배치(소개 | 그림, 아래 3단계)다.
+- **서버**: 제품 구분은 `docs/PCB3D-DOWNLOAD.md` 0장.

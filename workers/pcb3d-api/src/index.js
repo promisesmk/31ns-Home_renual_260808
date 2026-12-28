@@ -1,4 +1,7 @@
-// PCB 3D Builder download server (Cloudflare Worker + D1). Overview: docs/PCB3D-DOWNLOAD.md
+// Download server for PCB 3D Builder and PCB Viewer-Lite (Cloudflare Worker + D1). Overview: docs/PCB3D-DOWNLOAD.md
+//
+// Two products share this server (PRODUCTS below). Visitor endpoints take `product` ('pcb3d' | 'viewer');
+// a missing value means 'pcb3d'. The file sent by /download is decided by the request the code belongs to.
 //
 // Visitor
 //   GET  /api/release        latest release info from the private GitHub repo (no file URLs)
@@ -21,6 +24,16 @@
 //   Update-notice subscribers (opt-in) are kept until they unsubscribe.
 //   New release: the first daily run mails a preview to ADMIN_EMAIL; a run at least NOTICE_DELAY_HOURS later
 //   sends the notice to subscribers unless it was cancelled or already sent by hand.
+
+const PRODUCTS = {
+  pcb3d: { id: 'pcb3d', name: 'PCB 3D Builder', path: '/pcb-3d-builder/', repo: (env) => env.RELEASE_REPO },
+  viewer: { id: 'viewer', name: 'PCB Viewer-Lite', path: '/pcb-viewer/', repo: (env) => env.VIEWER_RELEASE_REPO || 'promisesmk/PCB-Viewer-Releases' }
+};
+const productOf = (id) => (Object.hasOwn(PRODUCTS, String(id ?? '')) ? PRODUCTS[id] : PRODUCTS.pcb3d);
+const productUrl = (env, product, lang) => `${env.SITE_ORIGIN}${lang === 'en' ? '/en' : ''}${product.path}`;
+// notices / notice_plans key and signed-link subject. pcb3d keeps the plain value it always had, so earlier
+// records and links stay valid; the prefix keeps equal tags (or emails) of the two products apart.
+const scoped = (product, value) => (product.id === 'pcb3d' ? value : `${product.id}:${value}`);
 
 const CATEGORIES = ['question', 'usecase', 'feature'];
 const CATEGORY_KO = { question: '질문', usecase: '활용 사례', feature: '기능 요청' };
@@ -108,18 +121,24 @@ button.secondary{background:#fff;color:#1d1d1f}button:disabled{background:#ccc;b
   });
 }
 
-function backLink(env, lang) {
-  const path = lang === 'en' ? '/en/pcb-viewer/#download' : '/pcb-viewer/#download';
+function backLink(env, lang, product) {
   const text = lang === 'en' ? 'Back to the download page' : '다운로드 페이지로 돌아가기';
-  return `<p><a href="${esc(env.SITE_ORIGIN)}${path}">${text}</a></p>`;
+  return `<p><a href="${esc(productUrl(env, product, lang))}#download">${text}</a></p>`;
 }
 
 // ---------- GitHub release (private repo, token stays on the server) ----------
 
-const FAKE_RELEASE = {
-  tag: 'v0.0-dev', name: 'PCB 3D Builder (로컬 시험)', publishedAt: '2026-01-01T00:00:00Z',
-  installer: { name: 'PCB3D_Builder_Setup_DEV.txt', size: 64, apiUrl: 'fake:installer' },
-  manual: { name: 'PCB3D_Builder_Manual_DEV.txt', size: 48, apiUrl: 'fake:manual' }
+const FAKE_RELEASES = {
+  pcb3d: {
+    tag: 'v0.0-dev', name: 'PCB 3D Builder (로컬 시험)', publishedAt: '2026-01-01T00:00:00Z',
+    installer: { name: 'PCB3D_Builder_Setup_DEV.txt', size: 64, apiUrl: 'fake:installer' },
+    manual: { name: 'PCB3D_Builder_Manual_DEV.txt', size: 48, apiUrl: 'fake:manual' }
+  },
+  viewer: {
+    tag: 'v0.0-dev', name: 'PCB Viewer-Lite (로컬 시험)', publishedAt: '2026-01-01T00:00:00Z',
+    installer: { name: 'PCB_Viewer-Lite_Setup_DEV.txt', size: 64, apiUrl: 'fake:viewer-installer' },
+    manual: null
+  }
 };
 
 // GitHub 인증. 두 가지 방식을 받습니다.
@@ -189,32 +208,33 @@ async function githubHeaders(env, accept) {
 }
 
 // 마지막으로 설치 파일을 찾지 못한 이유(상태 점검 메일에 씀)
-let lastReleaseProblem = null;
+const lastReleaseProblem = {}; // 제품 id → 이유
 
-async function latestRelease(env) {
+async function latestRelease(env, product) {
+  const repo = product.repo(env);
   if (!githubConfigured(env)) {
-    lastReleaseProblem = 'GitHub 인증 정보가 서버에 없습니다';
-    return env.DEV_FAKE_RELEASE === '1' ? FAKE_RELEASE : null;
+    lastReleaseProblem[product.id] = 'GitHub 인증 정보가 서버에 없습니다';
+    return env.DEV_FAKE_RELEASE === '1' ? FAKE_RELEASES[product.id] : null;
   }
   const cache = caches.default;
-  const cacheKey = new Request(`https://pcb3d-api.internal/release/${env.RELEASE_REPO}`);
+  const cacheKey = new Request(`https://pcb3d-api.internal/release/${repo}`);
   const hit = await cache.match(cacheKey);
   if (hit) return hit.json();
 
   let res;
   try {
-    res = await fetch(`https://api.github.com/repos/${env.RELEASE_REPO}/releases/latest`,
+    res = await fetch(`https://api.github.com/repos/${repo}/releases/latest`,
       { headers: await githubHeaders(env, 'application/vnd.github+json') });
   } catch (e) {
-    lastReleaseProblem = `GitHub 인증 실패: ${e?.message || e}`;
-    console.log(`[release] ${lastReleaseProblem}`);
+    lastReleaseProblem[product.id] = `GitHub 인증 실패: ${e?.message || e}`;
+    console.log(`[release] ${lastReleaseProblem[product.id]}`);
     return null;
   }
   if (!res.ok) {
-    lastReleaseProblem = res.status === 401
+    lastReleaseProblem[product.id] = res.status === 401
       ? 'GitHub 토큰이 만료되었거나 잘못되었습니다 (401)'
-      : `GitHub 응답 ${res.status} (저장소 ${env.RELEASE_REPO})`;
-    console.log(`[release] ${lastReleaseProblem}`);
+      : `GitHub 응답 ${res.status} (저장소 ${repo})`;
+    console.log(`[release] ${lastReleaseProblem[product.id]}`);
     return null;
   }
   const rel = await res.json();
@@ -225,10 +245,10 @@ async function latestRelease(env) {
   const release = { tag: rel.tag_name, name: rel.name || rel.tag_name, publishedAt: rel.published_at,
     notes: rel.body || '', installer: pick(/\.exe$/i), manual: pick(/\.pdf$/i) };
   if (!release.installer) {
-    lastReleaseProblem = `최신 릴리스 ${release.tag}에 설치 파일(.exe)이 없습니다`;
+    lastReleaseProblem[product.id] = `최신 릴리스 ${release.tag}에 설치 파일(.exe)이 없습니다`;
     return null;
   }
-  lastReleaseProblem = null;
+  lastReleaseProblem[product.id] = null;
   await cache.put(cacheKey, new Response(JSON.stringify(release), { headers: { 'Cache-Control': 'max-age=600' } }));
   return release;
 }
@@ -236,10 +256,10 @@ async function latestRelease(env) {
 // Returns a streaming Response body source for one release asset, or null if it cannot be fetched.
 async function openAsset(env, asset) {
   if (asset.apiUrl.startsWith('fake:')) {
-    const text = asset.apiUrl === 'fake:installer'
-      ? 'This is a local test file, not the real PCB 3D Builder installer.\n'
-      : 'Local test manual placeholder.\n';
-    return new Response(text);
+    return new Response({
+      'fake:installer': 'This is a local test file, not the real PCB 3D Builder installer.\n',
+      'fake:viewer-installer': 'This is a local test file, not the real PCB Viewer-Lite installer.\n'
+    }[asset.apiUrl] || 'Local test manual placeholder.\n');
   }
   // GitHub answers with a redirect to a short-lived storage URL. Follow it here so neither the
   // token nor the reusable URL ever reaches the browser.
@@ -302,6 +322,7 @@ async function reviewUrl(env, origin, id, action) {
 }
 
 async function notifyAdmin(env, origin, row) {
+  const product = productOf(row.product);
   const [approve, reject, answer] = await Promise.all(['approve', 'reject', null].map((a) => reviewUrl(env, origin, row.id, a)));
   const button = (href, text, bg) =>
     `<a href="${href}" style="display:inline-block;padding:10px 18px;margin:4px 6px 4px 0;border-radius:8px;background:${bg};color:#fff;text-decoration:none">${text}</a>`;
@@ -309,13 +330,13 @@ async function notifyAdmin(env, origin, row) {
     ? button(approve, '승인 (Q&amp;A 공개)', '#1f7a45') + button(reject, '거절', '#a33') + button(answer, '답변 쓰기', '#1d1d1f')
     : button(answer, '확인 · 메모', '#1d1d1f') + '<p style="color:#777;font-size:13px">작성자가 공개에 동의하지 않아 Q&amp;A에는 올릴 수 없습니다.</p>';
   const html = `<div style="font-family:system-ui,sans-serif;line-height:1.7;color:#1d1d1f;max-width:640px">
-<p style="color:#777;margin:0">PCB 3D Builder 다운로드 신청 · ${CATEGORY_KO[row.category]}</p>
+<p style="color:#777;margin:0">${product.name} 다운로드 신청 · ${CATEGORY_KO[row.category]}</p>
 <h2 style="margin:6px 0 12px">${esc(row.title)}</h2>
 <div style="white-space:pre-wrap;border:1px solid #ddd;border-radius:10px;padding:14px">${esc(row.body)}</div>
 <p>작성자: ${esc(row.company)} · ${esc(row.email)}<br>공개 동의: ${row.publish_ok ? '예' : '아니요'} · 업데이트 알림: ${row.updates_ok ? '받음' : '안 받음'} · 언어: ${row.lang}</p>
 ${buttons}
 <p style="color:#777;font-size:13px">버튼을 누르면 관리 화면이 열리고, 그 화면에서 [승인 · 공개] 또는 [거절]을 한 번 더 눌러야 처리됩니다. 처리하지 않은 글은 공개되지 않습니다.</p></div>`;
-  await sendMail(env, { to: env.ADMIN_EMAIL, subject: `[PCB 3D Builder] 새 글: ${row.title}`, html });
+  await sendMail(env, { to: env.ADMIN_EMAIL, subject: `[${product.name}] 새 글: ${row.title}`, html });
 }
 
 function maskEmail(email) {
@@ -325,12 +346,13 @@ function maskEmail(email) {
 
 async function sendCodeMail(env, row, code, ttlMinutes) {
   const en = row.lang === 'en';
-  const page = `${env.SITE_ORIGIN}${en ? '/en/pcb-viewer/' : '/pcb-viewer/'}?code=${code}#download`;
+  const product = productOf(row.product);
+  const page = `${productUrl(env, product, row.lang)}?code=${code}#download`;
   const t = en
-    ? { subject: `PCB 3D Builder download code: ${code}`, lead: 'Here is your one-time download code for PCB 3D Builder.',
+    ? { subject: `${product.name} download code: ${code}`, lead: `Here is your one-time download code for ${product.name}.`,
         valid: `Valid once, for ${ttlMinutes} minutes.`, button: 'Open the download page', how: 'Open the link below on the Windows PC where you will install it, then press "Download installer". The code is already filled in.',
         ignore: 'If you did not request this, you can ignore this email.' }
-    : { subject: `[31NS-Tech] PCB 3D Builder 다운로드 코드: ${code}`, lead: 'PCB 3D Builder 1회용 다운로드 코드입니다.',
+    : { subject: `[31NS-Tech] ${product.name} 다운로드 코드: ${code}`, lead: `${product.name} 1회용 다운로드 코드입니다.`,
         valid: `${ttlMinutes}분 동안 한 번만 쓸 수 있습니다.`, button: '다운로드 페이지 열기', how: '설치할 Windows PC에서 아래 버튼으로 다운로드 페이지를 열고 [설치 파일 다운로드]를 누르세요. 코드는 자동으로 입력됩니다.',
         ignore: '직접 신청하지 않으셨다면 이 메일은 무시하셔도 됩니다.' };
   const html = `<div style="font-family:system-ui,sans-serif;line-height:1.7;color:#1d1d1f;max-width:560px">
@@ -361,11 +383,11 @@ async function issueCode(env, row) {
 
 // ---------- visitor endpoints ----------
 
-async function handleRelease(env) {
-  const release = await latestRelease(env);
+async function handleRelease(env, product) {
+  const release = await latestRelease(env, product);
   if (!release) return json({ available: false });
   return json({
-    available: true, tag: release.tag, name: release.name, publishedAt: release.publishedAt,
+    available: true, product: product.id, tag: release.tag, name: release.name, publishedAt: release.publishedAt,
     installer: { name: release.installer.name, size: release.installer.size },
     manual: release.manual ? { name: release.manual.name, size: release.manual.size } : null
   });
@@ -378,6 +400,7 @@ async function handleRequest(request, env, cors, ctx) {
   } catch {
     return json({ error: 'bad_request' }, 400, cors);
   }
+  const product = productOf(input.product);
   const lang = input.lang === 'en' ? 'en' : 'ko';
   const email = clean(input.email, 254).toLowerCase();
   const company = clean(input.company, 100);
@@ -397,28 +420,28 @@ async function handleRequest(request, env, cors, ctx) {
   const ip = request.headers.get('CF-Connecting-IP') || '';
   if (!(await turnstileOk(env, input.turnstileToken, ip))) return json({ error: 'captcha_failed' }, 400, cors);
 
-  const release = await latestRelease(env);
+  const release = await latestRelease(env, product);
   if (!release) return json({ error: 'not_available' }, 503, cors);
 
   const t = now();
   const ipHash = (await sha256(`${ip}|${env.ADMIN_SECRET}`)).slice(0, 32);
   const counts = await env.DB.prepare(
-    'select (select count(*) from requests where email = ?1 and created_at > ?3) as by_email, ' +
+    'select (select count(*) from requests where email = ?1 and product = ?4 and created_at > ?3) as by_email, ' +
     '(select count(*) from requests where ip_hash = ?2 and created_at > ?3) as by_ip'
-  ).bind(email, ipHash, t - DAY).first();
+  ).bind(email, ipHash, t - DAY, product.id).first();
   if (counts.by_email >= LIMIT_PER_EMAIL || counts.by_ip >= Number(env.LIMIT_PER_IP || LIMIT_PER_IP)) return json({ error: 'rate_limited' }, 429, cors);
 
   const id = randomString(10, 'abcdefghijkmnpqrstuvwxyz23456789');
-  const row = { id, lang, email, company, category, title, body, publish_ok: input.consentPublish === true ? 1 : 0,
+  const row = { id, product: product.id, lang, email, company, category, title, body, publish_ok: input.consentPublish === true ? 1 : 0,
     updates_ok: input.consentUpdates === true ? 1 : 0 };
-  await env.DB.prepare('insert into requests (id, created_at, lang, email, company, category, title, body, publish_ok, ip_hash) values (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10)')
-    .bind(id, t, lang, email, company, category, title, body, row.publish_ok, ipHash).run();
+  await env.DB.prepare('insert into requests (id, created_at, lang, email, company, category, title, body, publish_ok, ip_hash, product) values (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11)')
+    .bind(id, t, lang, email, company, category, title, body, row.publish_ok, ipHash, product.id).run();
 
   // Optional: new-version notices. Kept apart from the request so it outlives the 1-year deletion,
   // until the person unsubscribes.
   if (input.consentUpdates === true) {
-    await env.DB.prepare('insert into subscribers (email, lang, created_at, request_id) values (?1, ?2, ?3, ?4) ' +
-      'on conflict(email) do update set lang = excluded.lang').bind(email, lang, t, id).run();
+    await env.DB.prepare('insert into update_subscribers (product, email, lang, created_at, request_id) values (?1, ?2, ?3, ?4, ?5) ' +
+      'on conflict(product, email) do update set lang = excluded.lang').bind(product.id, email, lang, t, id).run();
   }
 
   const origin = new URL(request.url).origin;
@@ -442,7 +465,7 @@ async function handleResendCode(request, env, cors) {
   const id = String(input.requestId || '');
   if (!/^[a-z0-9]{10}$/.test(id)) return json({ error: 'not_found' }, 404, cors);
   const row = await env.DB.prepare(
-    'select r.id, r.lang, r.email, r.created_at, count(c.code_hash) as sent, max(c.created_at) as last_sent ' +
+    'select r.id, r.product, r.lang, r.email, r.created_at, count(c.code_hash) as sent, max(c.created_at) as last_sent ' +
     'from requests r left join codes c on c.request_id = r.id where r.id = ?1 group by r.id'
   ).bind(id).first();
   if (!row || !row.email || row.created_at < now() - DAY) return json({ error: 'not_found' }, 404, cors);
@@ -454,9 +477,11 @@ async function handleResendCode(request, env, cors) {
   return issued.sent ? json(result, 200, cors) : json({ ...result, error: 'mail_failed' }, 502, cors);
 }
 
-async function codeState(env, code) {
-  const row = await env.DB.prepare('select expires_at, used_at from codes where code_hash = ?1').bind(await sha256(code)).first();
-  if (!row) return 'unknown';
+// productId: the page the code was typed on. A code of the other product counts as unknown there.
+async function codeState(env, code, productId) {
+  const row = await env.DB.prepare('select c.expires_at, c.used_at, r.product from codes c join requests r on r.id = c.request_id where c.code_hash = ?1')
+    .bind(await sha256(code)).first();
+  if (!row || (productId && row.product !== productId)) return 'unknown';
   if (row.used_at) return 'used';
   if (row.expires_at <= now()) return 'expired';
   return 'valid';
@@ -471,19 +496,20 @@ async function handleCodeCheck(request, env, cors) {
   }
   const code = normalizeCode(input.code);
   if (!code) return json({ state: 'unknown' }, 200, cors);
-  return json({ state: await codeState(env, code) }, 200, cors);
+  return json({ state: await codeState(env, code, input.product ? productOf(input.product).id : null) }, 200, cors);
 }
 
 async function handleDownload(request, env) {
   const form = await request.formData().catch(() => null);
   const lang = form?.get('lang') === 'en' ? 'en' : 'ko';
+  const formProduct = productOf(form?.get('product')); // only for the way back; the file follows the code
   const code = normalizeCode(form?.get('code'));
   const L = lang === 'en'
     ? { badTitle: 'This code cannot be used', bad: 'The code is wrong, already used or expired (codes are valid for 10 minutes). Request a new code on the download page.',
         failTitle: 'The file could not be prepared', fail: 'Your code has not been used. Please try again in a moment.' }
     : { badTitle: '사용할 수 없는 코드입니다', bad: '코드가 틀렸거나, 이미 사용했거나, 유효 시간(10분)이 지났습니다. 다운로드 페이지에서 새 코드를 받아 주세요.',
         failTitle: '파일을 준비하지 못했습니다', fail: '코드는 사용되지 않았습니다. 잠시 후 같은 코드로 다시 시도해 주세요.' };
-  if (!code) return page(400, L.badTitle, `<p>${L.bad}</p>${backLink(env, lang)}`, { lang });
+  if (!code) return page(400, L.badTitle, `<p>${L.bad}</p>${backLink(env, lang, formProduct)}`, { lang });
 
   const hash = await sha256(code);
   const t = now();
@@ -491,20 +517,22 @@ async function handleDownload(request, env) {
   const claimed = await env.DB.prepare(
     'update codes set used_at = ?2 where code_hash = ?1 and used_at is null and expires_at > ?2 returning request_id'
   ).bind(hash, t).first();
-  if (!claimed) return page(410, L.badTitle, `<p>${L.bad}</p>${backLink(env, lang)}`, { lang });
+  if (!claimed) return page(410, L.badTitle, `<p>${L.bad}</p>${backLink(env, lang, formProduct)}`, { lang });
 
-  const release = await latestRelease(env);
+  const owner = await env.DB.prepare('select product from requests where id = ?1').bind(claimed.request_id).first();
+  const product = productOf(owner?.product);
+  const release = await latestRelease(env, product);
   const upstream = release ? await openAsset(env, release.installer).catch(() => null) : null;
   if (!upstream) {
     // Nothing was sent: give the code back so the visitor can retry.
     await env.DB.prepare('update codes set used_at = null where code_hash = ?1 and used_at = ?2').bind(hash, t).run();
-    return page(502, L.failTitle, `<p>${L.fail}</p>${backLink(env, lang)}`, { lang });
+    return page(502, L.failTitle, `<p>${L.fail}</p>${backLink(env, lang, product)}`, { lang });
   }
   return fileResponse(upstream, release.installer.name, release.installer.size);
 }
 
-async function handleManual(env) {
-  const release = await latestRelease(env);
+async function handleManual(env, product) {
+  const release = await latestRelease(env, product);
   if (!release?.manual) return page(404, '설명서를 찾을 수 없습니다', '<p>잠시 후 다시 시도해 주세요.</p>');
   const upstream = await openAsset(env, release.manual).catch(() => null);
   if (!upstream) return page(502, '설명서를 준비하지 못했습니다', '<p>잠시 후 다시 시도해 주세요.</p>');
@@ -563,7 +591,7 @@ async function handleInquiry(request, env, cors) {
 
 async function handleQna(env, cors) {
   const { results } = await env.DB.prepare(
-    "select id, created_at, reviewed_at, lang, category, title, body, answer, author_label from requests " +
+    "select id, product, created_at, reviewed_at, lang, category, title, body, answer, author_label from requests " +
     "where status = 'approved' and publish_ok = 1 order by reviewed_at desc limit 500"
   ).all();
   return json({ items: results }, 200, { ...cors, 'Cache-Control': 'public, max-age=60' });
@@ -608,13 +636,13 @@ async function handleReview(request, env, id) {
     : request.method === 'GET' && preset === 'reject'
       ? '<p class="box">이 글을 <b>거절</b>하려면 아래 [거절]을 눌러 주세요.</p>' : '';
   const html = `${notice}${confirm}
-<p class="muted">${CATEGORY_KO[row.category]} · ${new Date(row.created_at).toLocaleString('ko-KR', { timeZone: 'Asia/Seoul' })} · ${statusTag}<br>
+<p class="muted">${productOf(row.product).name} · ${CATEGORY_KO[row.category]} · ${new Date(row.created_at).toLocaleString('ko-KR', { timeZone: 'Asia/Seoul' })} · ${statusTag}<br>
 작성자: ${esc(row.company ?? '(보유 기간 지나 삭제됨)')} · ${esc(row.email ?? '-')} · 공개 동의: ${row.publish_ok ? '예' : '아니요'}</p>
 <form method="post">
 <label>제목 (공개 시 그대로 보임 · 개인정보가 있으면 고쳐 주세요)</label><input type="text" name="title" value="${esc(row.title)}" maxlength="100">
 <label>본문</label><textarea name="body" maxlength="3000">${esc(row.body)}</textarea>
 <label>답변 (공개 시 함께 보임)</label><textarea name="answer" maxlength="5000" placeholder="답변이 있으면 Q&amp;A의 가치가 크게 올라갑니다.">${esc(row.answer ?? '')}</textarea>
-<label>작성자 표시 (공개용 · 비우면 "PCB 3D Builder 사용자")</label><input type="text" name="author_label" value="${esc(row.author_label ?? '')}" maxlength="60" placeholder="예: 전자부품 업체 하드웨어 엔지니어">
+<label>작성자 표시 (공개용 · 비우면 "${productOf(row.product).name} 사용자")</label><input type="text" name="author_label" value="${esc(row.author_label ?? '')}" maxlength="60" placeholder="예: 전자부품 업체 하드웨어 엔지니어">
 <p>${row.publish_ok ? '<button name="action" value="approve">승인 · 공개</button>' : ''}<button name="action" value="reject" class="secondary">거절</button><button name="action" value="save" class="secondary">저장만</button></p>
 </form>`;
   return page(200, row.title, html);
@@ -633,23 +661,26 @@ async function handleAdminList(request, env) {
     return new Response('관리자 비밀번호가 필요합니다.', { status: 401, headers: { 'WWW-Authenticate': 'Basic realm="pcb3d-admin", charset="UTF-8"', 'X-Robots-Tag': 'noindex' } });
   }
   const { results } = await env.DB.prepare(
-    'select r.id, r.created_at, r.category, r.title, r.company, r.email, r.status, r.publish_ok, ' +
+    'select r.id, r.product, r.created_at, r.category, r.title, r.company, r.email, r.status, r.publish_ok, ' +
     '(select max(used_at) from codes c where c.request_id = r.id) as downloaded_at from requests r order by r.created_at desc limit 300'
   ).all();
   const origin = new URL(request.url).origin;
   const rows = await Promise.all(results.map(async (r) => `<tr>
-<td>${new Date(r.created_at).toLocaleString('ko-KR', { timeZone: 'Asia/Seoul' })}</td><td>${CATEGORY_KO[r.category]}</td>
+<td>${new Date(r.created_at).toLocaleString('ko-KR', { timeZone: 'Asia/Seoul' })}</td><td>${productOf(r.product).name}</td><td>${CATEGORY_KO[r.category]}</td>
 <td><a href="${await reviewUrl(env, origin, r.id)}">${esc(r.title)}</a></td><td>${esc(r.company ?? '-')}<br><span class="muted">${esc(r.email ?? '-')}</span></td>
 <td>${{ pending: '대기', approved: '승인', rejected: '거절' }[r.status]}${r.publish_ok ? '' : ' (비공개 희망)'}</td><td>${r.downloaded_at ? '받음' : '-'}</td></tr>`));
   const inquiries = (await env.DB.prepare('select * from inquiries order by created_at desc limit 100').all()).results;
   const inquiryRows = inquiries.map((q) => `<tr><td>${new Date(q.created_at).toLocaleString('ko-KR', { timeZone: 'Asia/Seoul' })}</td>
 <td>${esc(q.company ?? '-')}<br><span class="muted">${esc(q.email ?? '-')}</span></td><td>${esc(q.service)}${q.stage ? `<br><span class="muted">${esc(q.stage)}</span>` : ''}${q.schedule ? `<br><span class="muted">${esc(q.schedule)}</span>` : ''}</td>
 <td style="white-space:pre-wrap">${esc(q.message ?? '')}</td><td>${q.mailed ? '보냄' : '<b>메일 실패</b>'}</td></tr>`);
-  const subs = await env.DB.prepare('select count(*) as n from subscribers').first();
+  const subs = await Promise.all(Object.values(PRODUCTS).map(async (p) => {
+    const n = (await env.DB.prepare('select count(*) as n from update_subscribers where product = ?1').bind(p.id).first())?.n || 0;
+    return `${p.name} 새 버전 알림 받기 동의: <b>${n}명</b> · <a href="/admin/notify?p=${p.id}">새 버전 안내 메일 보내기 →</a>`;
+  }));
   return page(200, '31ns.kr 신청 · 문의 목록',
-    `<p class="box">새 버전 알림 받기 동의: <b>${subs?.n || 0}명</b> · <a href="/admin/notify">새 버전 안내 메일 보내기 →</a></p>
+    `<p class="box">${subs.join('<br>')}</p>
 <h2>개발 상담 문의</h2><p class="muted">최근 100건 · 메일 = 관리자 메일 발송 여부</p><table><tr><th>시각</th><th>회사 · 이메일</th><th>분야</th><th>내용</th><th>메일</th></tr>${inquiryRows.join('')}</table>
-<h2>PCB 3D Builder 다운로드 신청</h2><p class="muted">최근 300건 · 다운로드 = 코드 사용 여부</p><table><tr><th>시각</th><th>분류</th><th>제목</th><th>작성자</th><th>상태</th><th>다운로드</th></tr>${rows.join('')}</table>`);
+<h2>프로그램 다운로드 신청</h2><p class="muted">최근 300건 · 다운로드 = 코드 사용 여부</p><table><tr><th>시각</th><th>프로그램</th><th>분류</th><th>제목</th><th>작성자</th><th>상태</th><th>다운로드</th></tr>${rows.join('')}</table>`);
 }
 
 // ---------- update notices (opt-in subscribers) ----------
@@ -657,29 +688,30 @@ async function handleAdminList(request, env) {
 const b64url = (text) => btoa(String.fromCharCode(...new TextEncoder().encode(text))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 const fromB64url = (value) => new TextDecoder().decode(Uint8Array.from(atob(value.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0)));
 
-async function unsubscribeUrl(env, origin, email) {
-  return `${origin}/unsubscribe?e=${b64url(email)}&t=${await hmac(env.ADMIN_SECRET, `unsub:${email}`)}`;
+async function unsubscribeUrl(env, origin, product, email) {
+  return `${origin}/unsubscribe?p=${product.id}&e=${b64url(email)}&t=${await hmac(env.ADMIN_SECRET, `unsub:${scoped(product, email)}`)}`;
 }
 
 // GET shows a confirm button (mail scanners that open links do not unsubscribe anyone);
 // POST removes the address — from that button, or from a mail app's one-click unsubscribe (RFC 8058).
 async function handleUnsubscribe(request, env) {
   const url = new URL(request.url);
+  const product = productOf(url.searchParams.get('p'));
   let email = '';
   try { email = fromB64url(url.searchParams.get('e') || ''); } catch { email = ''; }
   const t = url.searchParams.get('t') || '';
   const lang = url.searchParams.get('l') === 'en' ? 'en' : 'ko';
   const en = lang === 'en';
-  if (!email || !env.ADMIN_SECRET || !safeEqual(t, await hmac(env.ADMIN_SECRET, `unsub:${email}`))) {
+  if (!email || !env.ADMIN_SECRET || !safeEqual(t, await hmac(env.ADMIN_SECRET, `unsub:${scoped(product, email)}`))) {
     return page(403, en ? 'Invalid link' : '링크가 올바르지 않습니다', `<p>${en ? 'Please use the link in the email again.' : '메일의 링크로 다시 열어 주세요.'}</p>`, { lang });
   }
   if (request.method === 'POST') {
-    await env.DB.prepare('delete from subscribers where email = ?1').bind(email).run();
+    await env.DB.prepare('delete from update_subscribers where product = ?1 and email = ?2').bind(product.id, email).run();
     return page(200, en ? 'Unsubscribed' : '수신을 거부했습니다',
-      `<p>${en ? `${esc(maskEmail(email))} will no longer receive PCB 3D Builder update notices. The address has been deleted from the list.` : `${esc(maskEmail(email))}로 더 이상 PCB 3D Builder 업데이트 알림을 보내지 않습니다. 알림 명단에서 이메일을 삭제했습니다.`}</p>${backLink(env, lang)}`, { lang });
+      `<p>${en ? `${esc(maskEmail(email))} will no longer receive ${product.name} update notices. The address has been deleted from the list.` : `${esc(maskEmail(email))}로 더 이상 ${product.name} 업데이트 알림을 보내지 않습니다. 알림 명단에서 이메일을 삭제했습니다.`}</p>${backLink(env, lang, product)}`, { lang });
   }
   return page(200, en ? 'Stop update notices?' : '업데이트 알림을 그만 받으시겠어요?',
-    `<p>${en ? `Stop sending PCB 3D Builder update notices to ${esc(maskEmail(email))}.` : `${esc(maskEmail(email))}로 보내는 PCB 3D Builder 업데이트 알림을 중단합니다.`}</p>
+    `<p>${en ? `Stop sending ${product.name} update notices to ${esc(maskEmail(email))}.` : `${esc(maskEmail(email))}로 보내는 ${product.name} 업데이트 알림을 중단합니다.`}</p>
 <form method="post"><button>${en ? 'Unsubscribe' : '수신 거부'}</button></form>`, { lang });
 }
 
@@ -706,17 +738,18 @@ async function sendBatch(env, mails) {
   return { ok, failed };
 }
 
-function noticeMail(env, release, notes, lang, unsubscribe) {
+function noticeMail(env, product, release, notes, lang, unsubscribe) {
   const en = lang === 'en';
   const version = String(release.tag || '').replace(/^v/i, '');
-  const pageUrl = `${env.SITE_ORIGIN}${en ? '/en/pcb-viewer/' : '/pcb-viewer/'}`;
+  const pageUrl = productUrl(env, product, lang);
+  const keeps = product.id === 'pcb3d';
   const t = en
-    ? { subject: `PCB 3D Builder ${version} is available`, lead: `PCB 3D Builder ${version} has been released.`, changes: 'What changed',
-        how: 'Run the new installer over the current version; your parts library, settings and projects are kept. To download it, leave a short note on the download page and you will receive a one-time code.',
-        button: 'Open the download page', guide: 'User guide', why: 'You are receiving this because you asked to be notified of new versions when you downloaded PCB 3D Builder.', unsub: 'Unsubscribe' }
-    : { subject: `[31NS-Tech] PCB 3D Builder ${version} 업데이트 안내`, lead: `PCB 3D Builder ${version}이 나왔습니다.`, changes: '바뀐 점',
-        how: '지금 쓰는 버전 위에 새 설치 파일을 그대로 설치하면 부품 라이브러리 · 설정 · 프로젝트 파일은 유지됩니다. 다운로드 페이지에서 짧은 글을 남기면 1회용 다운로드 코드를 받을 수 있습니다.',
-        button: '다운로드 페이지 열기', guide: '사용 가이드', why: 'PCB 3D Builder를 받을 때 새 버전 알림 받기에 동의하셔서 보내 드리는 메일입니다.', unsub: '수신 거부' };
+    ? { subject: `${product.name} ${version} is available`, lead: `${product.name} ${version} has been released.`, changes: 'What changed',
+        how: `${keeps ? 'Run the new installer over the current version; your parts library, settings and projects are kept. ' : ''}To download it, leave a short note on the download page and you will receive a one-time code.`,
+        button: 'Open the download page', guide: 'User guide', why: `You are receiving this because you asked to be notified of new versions when you downloaded ${product.name}.`, unsub: 'Unsubscribe' }
+    : { subject: `[31NS-Tech] ${product.name} ${version} 업데이트 안내`, lead: `${product.name} ${version}이 나왔습니다.`, changes: '바뀐 점',
+        how: `${keeps ? '지금 쓰는 버전 위에 새 설치 파일을 그대로 설치하면 부품 라이브러리 · 설정 · 프로젝트 파일은 유지됩니다. ' : ''}다운로드 페이지에서 짧은 글을 남기면 1회용 다운로드 코드를 받을 수 있습니다.`,
+        button: '다운로드 페이지 열기', guide: '사용 가이드', why: `${product.name}를 받을 때 새 버전 알림 받기에 동의하셔서 보내 드리는 메일입니다.`, unsub: '수신 거부' };
   const html = `<div style="font-family:system-ui,sans-serif;line-height:1.7;color:#1d1d1f;max-width:560px">
 <p style="font-size:18px;font-weight:600;margin:0 0 12px">${esc(t.lead)}</p>
 ${notes ? `<p style="margin:0;font-weight:600">${t.changes}</p><div style="white-space:pre-wrap;border:1px solid #ddd;border-radius:10px;padding:14px;margin:6px 0 14px">${esc(notes)}</div>` : ''}
@@ -745,17 +778,17 @@ function defaultNotes(release) {
 
 // Sends the notice for `release` to every subscriber. The caller must have claimed the tag in `notices`.
 // Records the result; if nothing went out the claim is released so it can be tried again.
-async function deliverNotice(env, origin, release, notes) {
-  const { results } = await env.DB.prepare('select email, lang from subscribers').all();
+async function deliverNotice(env, origin, product, release, notes) {
+  const { results } = await env.DB.prepare('select email, lang from update_subscribers where product = ?1').bind(product.id).all();
   const mails = await Promise.all(results.map(async (r) => {
-    const unsub = `${await unsubscribeUrl(env, origin, r.email)}&l=${r.lang}`;
-    const mail = noticeMail(env, release, r.lang === 'en' ? notes.en : notes.ko, r.lang, unsub);
+    const unsub = `${await unsubscribeUrl(env, origin, product, r.email)}&l=${r.lang}`;
+    const mail = noticeMail(env, product, release, r.lang === 'en' ? notes.en : notes.ko, r.lang, unsub);
     return { from: env.MAIL_FROM, to: [r.email], reply_to: env.ADMIN_EMAIL, subject: mail.subject, html: mail.html,
       headers: { 'List-Unsubscribe': `<${unsub}>`, 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click' } };
   }));
   const { ok, failed } = await sendBatch(env, mails);
-  if (ok === 0 && failed > 0) await env.DB.prepare('delete from notices where tag = ?1').bind(release.tag).run();
-  else await env.DB.prepare('update notices set recipients = ?2, failed = ?3 where tag = ?1').bind(release.tag, ok, failed).run();
+  if (ok === 0 && failed > 0) await env.DB.prepare('delete from notices where tag = ?1').bind(scoped(product, release.tag)).run();
+  else await env.DB.prepare('update notices set recipients = ?2, failed = ?3 where tag = ?1').bind(scoped(product, release.tag), ok, failed).run();
   return { ok, failed };
 }
 
@@ -768,45 +801,46 @@ const sendDay = (env, ms) => new Date(ms + noticeDelay(env) + 4 * 60 * 60 * 1000
 // Daily (cron): announce a new release to subscribers with a one-day grace period.
 // 1st run after the release: record it and mail the operator a preview with a cancel link.
 // A later run, NOTICE_DELAY_HOURS after that: send, unless cancelled or already sent by hand.
-async function autoNotice(env) {
-  const release = await latestRelease(env);
+async function autoNotice(env, product) {
+  const release = await latestRelease(env, product);
   if (!release || !env.ADMIN_SECRET) return;
-  const tag = release.tag;
+  const tag = scoped(product, release.tag);
   if (await env.DB.prepare('select 1 from notices where tag = ?1').bind(tag).first()) return;
   const plan = await env.DB.prepare('select * from notice_plans where tag = ?1').bind(tag).first();
-  const subs = (await env.DB.prepare('select count(*) as n from subscribers').first())?.n || 0;
+  const subs = (await env.DB.prepare('select count(*) as n from update_subscribers where product = ?1').bind(product.id).first())?.n || 0;
   const notes = defaultNotes(release);
 
   if (!plan) {
     await env.DB.prepare('insert into notice_plans (tag, detected_at) values (?1, ?2) on conflict(tag) do nothing').bind(tag, now()).run();
     if (!subs) return; // nobody to tell; checked again on the next run
-    const cancel = `${workerOrigin(env)}/admin/cancel-notice?tag=${encodeURIComponent(tag)}&t=${await hmac(env.ADMIN_SECRET, `cancel:${tag}`)}`;
-    const sample = noticeMail(env, release, notes.ko, 'ko', '#');
+    const cancel = `${workerOrigin(env)}/admin/cancel-notice?p=${product.id}&tag=${encodeURIComponent(release.tag)}&t=${await hmac(env.ADMIN_SECRET, `cancel:${tag}`)}`;
+    const sample = noticeMail(env, product, release, notes.ko, 'ko', '#');
     const html = `<div style="font-family:system-ui,sans-serif;line-height:1.7;color:#1d1d1f;max-width:600px">
 <p><b>${esc(release.name)}</b> 안내 메일이 <b>${sendDay(env, now())} 새벽 3시쯤</b> 알림 동의자 <b>${subs}명</b>에게 자동으로 나갑니다.</p>
 <p><a href="${cancel}" style="display:inline-block;padding:10px 18px;border-radius:8px;background:#a33;color:#fff;text-decoration:none">자동 발송하지 않기</a>
-&nbsp;<a href="${workerOrigin(env)}/admin/notify" style="color:#0b5cad">문구를 고쳐 지금 보내기</a></p>
+&nbsp;<a href="${workerOrigin(env)}/admin/notify?p=${product.id}" style="color:#0b5cad">문구를 고쳐 지금 보내기</a></p>
 <p style="color:#777;font-size:13px">아래는 받는 분께 갈 메일입니다(한국어). 영어 수신자에게는 ${notes.en ? '같은 바뀐 점이' : '바뀐 점 없이 새 버전 소식과 다운로드 링크만'} 갑니다.</p>
 <div style="border:1px solid #ddd;border-radius:10px;padding:16px">${sample.html}</div></div>`;
-    await sendMail(env, { to: env.ADMIN_EMAIL, subject: `[PCB 3D Builder] ${release.name} 안내 메일 자동 발송 예정 (${subs}명)`, html });
+    await sendMail(env, { to: env.ADMIN_EMAIL, subject: `[${product.name}] ${release.name} 안내 메일 자동 발송 예정 (${subs}명)`, html });
     return;
   }
   if (plan.cancelled_at || now() - plan.detected_at < noticeDelay(env) || !subs) return;
   const claimed = await env.DB.prepare('insert into notices (tag, sent_at, recipients, failed) values (?1, ?2, 0, 0) on conflict(tag) do nothing').bind(tag, now()).run();
-  if (claimed.meta.changes) await deliverNotice(env, workerOrigin(env), release, notes);
+  if (claimed.meta.changes) await deliverNotice(env, workerOrigin(env), product, release, notes);
 }
 
 async function handleCancelNotice(request, env) {
   const url = new URL(request.url);
+  const product = productOf(url.searchParams.get('p'));
   const tag = url.searchParams.get('tag') || '';
-  if (!tag || !env.ADMIN_SECRET || !safeEqual(url.searchParams.get('t') || '', await hmac(env.ADMIN_SECRET, `cancel:${tag}`))) {
+  if (!tag || !env.ADMIN_SECRET || !safeEqual(url.searchParams.get('t') || '', await hmac(env.ADMIN_SECRET, `cancel:${scoped(product, tag)}`))) {
     return page(403, '권한이 없습니다', '<p>메일의 링크로 다시 열어 주세요.</p>');
   }
   if (request.method === 'POST') {
-    await env.DB.prepare('insert into notice_plans (tag, detected_at, cancelled_at) values (?1, ?2, ?2) on conflict(tag) do update set cancelled_at = ?2').bind(tag, now()).run();
-    return page(200, '자동 발송을 취소했습니다', `<p>${esc(tag)} 안내 메일은 자동으로 나가지 않습니다. 보내려면 <a href="/admin/notify">관리 화면</a>에서 직접 보내 주세요.</p>`);
+    await env.DB.prepare('insert into notice_plans (tag, detected_at, cancelled_at) values (?1, ?2, ?2) on conflict(tag) do update set cancelled_at = ?2').bind(scoped(product, tag), now()).run();
+    return page(200, '자동 발송을 취소했습니다', `<p>${product.name} ${esc(tag)} 안내 메일은 자동으로 나가지 않습니다. 보내려면 <a href="/admin/notify?p=${product.id}">관리 화면</a>에서 직접 보내 주세요.</p>`);
   }
-  return page(200, '자동 발송을 취소할까요?', `<p>${esc(tag)} 안내 메일을 알림 동의자에게 자동으로 보내지 않습니다. 나중에 관리 화면에서 직접 보낼 수는 있습니다.</p>
+  return page(200, '자동 발송을 취소할까요?', `<p>${product.name} ${esc(tag)} 안내 메일을 알림 동의자에게 자동으로 보내지 않습니다. 나중에 관리 화면에서 직접 보낼 수는 있습니다.</p>
 <form method="post"><button>자동 발송하지 않기</button></form>`);
 }
 
@@ -814,12 +848,14 @@ async function handleNotify(request, env) {
   if (!basicAuthOk(request, env)) {
     return new Response('관리자 비밀번호가 필요합니다.', { status: 401, headers: { 'WWW-Authenticate': 'Basic realm="pcb3d-admin", charset="UTF-8"', 'X-Robots-Tag': 'noindex' } });
   }
-  const release = await latestRelease(env);
+  const product = productOf(new URL(request.url).searchParams.get('p'));
+  const release = await latestRelease(env, product);
   if (!release) return page(503, '릴리스 정보를 읽지 못했습니다', '<p>잠시 후 다시 열어 주세요.</p>');
   const tag = release.tag;
-  const formToken = await hmac(env.ADMIN_SECRET, `notify:${tag}`);
-  const counts = await env.DB.prepare("select count(*) as n, sum(lang = 'en') as en from subscribers").first();
-  const sent = await env.DB.prepare('select * from notices where tag = ?1').bind(tag).first();
+  const key = scoped(product, tag);
+  const formToken = await hmac(env.ADMIN_SECRET, `notify:${key}`);
+  const counts = await env.DB.prepare("select count(*) as n, sum(lang = 'en') as en from update_subscribers where product = ?1").bind(product.id).first();
+  const sent = await env.DB.prepare('select * from notices where tag = ?1').bind(key).first();
   const when = (ms) => new Date(ms).toLocaleString('ko-KR', { timeZone: 'Asia/Seoul' });
   let notice = '';
 
@@ -833,12 +869,12 @@ async function handleNotify(request, env) {
       notice = `<p class="box">${esc(tag)} 안내는 이미 ${when(sent.sent_at)}에 보냈습니다. 같은 버전은 다시 보내지 않습니다.</p>`;
     } else {
       // Claim the tag first, so a double click cannot send twice.
-      const claimed = await env.DB.prepare('insert into notices (tag, sent_at, recipients, failed) values (?1, ?2, 0, 0) on conflict(tag) do nothing').bind(tag, now()).run();
+      const claimed = await env.DB.prepare('insert into notices (tag, sent_at, recipients, failed) values (?1, ?2, 0, 0) on conflict(tag) do nothing').bind(key, now()).run();
       if (!claimed.meta.changes) {
         notice = '<p class="box">다른 창에서 이미 보내고 있습니다.</p>';
       } else {
         const notes = { ko: clean(form.get('notes_ko'), 3000), en: clean(form.get('notes_en'), 3000) };
-        const { ok, failed } = await deliverNotice(env, new URL(request.url).origin, release, notes);
+        const { ok, failed } = await deliverNotice(env, new URL(request.url).origin, product, release, notes);
         notice = ok === 0 && failed > 0
           ? `<p class="box">메일을 보내지 못했습니다(${failed}명). 잠시 후 다시 보내 주세요.</p>`
           : `<p class="box">보냈습니다: ${ok}명${failed ? ` · 실패 ${failed}명` : ''}</p>`;
@@ -846,12 +882,12 @@ async function handleNotify(request, env) {
     }
   }
 
-  const after = await env.DB.prepare('select * from notices where tag = ?1').bind(tag).first();
-  const history = (await env.DB.prepare('select * from notices order by sent_at desc limit 20').all()).results
-    .map((n) => `<tr><td>${esc(n.tag)}</td><td>${when(n.sent_at)}</td><td>${n.recipients}${n.failed ? ` · 실패 ${n.failed}` : ''}</td></tr>`).join('');
+  const after = await env.DB.prepare('select * from notices where tag = ?1').bind(key).first();
+  const history = (await env.DB.prepare("select * from notices where (tag like 'viewer:%') = ?1 order by sent_at desc limit 20").bind(product.id === 'viewer' ? 1 : 0).all()).results
+    .map((n) => `<tr><td>${esc(n.tag.replace(/^viewer:/, ''))}</td><td>${when(n.sent_at)}</td><td>${n.recipients}${n.failed ? ` · 실패 ${n.failed}` : ''}</td></tr>`).join('');
   const total = counts?.n || 0;
   const defaults = defaultNotes(release);
-  const plan = await env.DB.prepare('select * from notice_plans where tag = ?1').bind(tag).first();
+  const plan = await env.DB.prepare('select * from notice_plans where tag = ?1').bind(key).first();
   const auto = after ? '' : plan?.cancelled_at
     ? `<p class="box">자동 발송: <b>취소됨</b> (${kst(plan.cancelled_at)}). 보내려면 아래에서 직접 보내 주세요.</p>`
     : plan
@@ -864,7 +900,7 @@ async function handleNotify(request, env) {
 <label>바뀐 점 (영어 수신자 ${counts?.en || 0}명) · 비워 두면 바뀐 점 없이 새 버전 소식과 다운로드 링크만 갑니다.</label><textarea name="notes_en" maxlength="3000">${esc(defaults.en)}</textarea>
 <p class="muted">메일에는 다운로드 페이지 · 사용 가이드 링크와 수신 거부 링크가 함께 들어갑니다. 같은 버전은 한 번만 보낼 수 있습니다.</p>
 <button ${total ? '' : 'disabled'}>${esc(release.name)} 안내 메일 보내기 (${total}명)</button></form>`;
-  return page(200, '새 버전 안내 메일',
+  return page(200, `${product.name} 새 버전 안내 메일`,
     `${notice}<p>최신 릴리스: <b>${esc(release.name)}</b> (${esc(tag)}) · 알림 받기 동의: <b>${total}명</b></p>${auto}${form}
 <h2>보낸 기록</h2><table><tr><th>버전</th><th>보낸 시각</th><th>받은 사람</th></tr>${history || '<tr><td colspan="3" class="muted">아직 없습니다</td></tr>'}</table>
 <p><a href="/admin">← 신청 · 문의 목록</a></p>`);
@@ -952,16 +988,16 @@ async function cleanup(env) {
 }
 
 // 매일 새벽 점검: 설치 파일을 받을 수 없으면 관리자에게 메일로 알립니다 (토큰 만료 등을 바로 알기 위함).
-async function releaseHealthCheck(env) {
+async function releaseHealthCheck(env, product) {
   if (env.DEV_FAKE_RELEASE === '1') return;
-  const release = await latestRelease(env);
+  const release = await latestRelease(env, product);
   if (release) return;
-  const reason = lastReleaseProblem || '원인 불명';
-  console.log(`[health] download unavailable: ${reason}`);
+  const reason = lastReleaseProblem[product.id] || '원인 불명';
+  console.log(`[health] ${product.id} download unavailable: ${reason}`);
   await sendMail(env, {
     to: env.ADMIN_EMAIL,
-    subject: '[31ns.kr] PCB 3D Builder 다운로드가 멈췄습니다',
-    html: `<p>새벽 점검에서 다운로드 서버가 설치 파일을 찾지 못했습니다. 지금 방문자는 다운로드할 수 없습니다.</p>
+    subject: `[31ns.kr] ${product.name} 다운로드가 멈췄습니다`,
+    html: `<p>새벽 점검에서 다운로드 서버가 설치 파일을 찾지 못했습니다. 지금 방문자는 ${product.name}를 다운로드할 수 없습니다.</p>
 <p><b>원인:</b> ${esc(reason)}</p>
 <p>조치 방법은 홈페이지 저장소의 <code>docs/PCB3D-DOWNLOAD.md</code> ‘다운로드가 멈췄을 때’를 보세요.</p>`
   });
@@ -977,7 +1013,7 @@ export default {
     try {
       if (request.method === 'OPTIONS' && path.startsWith('/api/')) return new Response(null, { status: 204, headers: cors });
       if (path === '/api/release' && request.method === 'GET') {
-        const res = await handleRelease(env);
+        const res = await handleRelease(env, productOf(url.searchParams.get('product')));
         for (const [k, v] of Object.entries(cors)) res.headers.set(k, v);
         return res;
       }
@@ -987,7 +1023,7 @@ export default {
       if (path === '/api/inquiry' && request.method === 'POST') return await handleInquiry(request, env, cors);
       if (path === '/api/qna' && request.method === 'GET') return await handleQna(env, cors);
       if (path === '/download' && request.method === 'POST') return await handleDownload(request, env);
-      if (path === '/manual' && request.method === 'GET') return await handleManual(env);
+      if (path === '/manual' && request.method === 'GET') return await handleManual(env, productOf(url.searchParams.get('product')));
       const review = /^\/admin\/r\/([a-z0-9]{10})$/.exec(path);
       if (review && (request.method === 'GET' || request.method === 'POST')) return await handleReview(request, env, review[1]);
       if (path === '/admin' && request.method === 'GET') return await handleAdminList(request, env);
@@ -1004,7 +1040,9 @@ export default {
   },
   async scheduled(_event, env, ctx) {
     ctx.waitUntil(cleanup(env));
-    ctx.waitUntil(autoNotice(env).catch((e) => console.log(`[auto notice failed] ${e?.stack || e}`)));
-    ctx.waitUntil(releaseHealthCheck(env).catch((e) => console.log(`[health check failed] ${e?.stack || e}`)));
+    for (const product of Object.values(PRODUCTS)) {
+      ctx.waitUntil(autoNotice(env, product).catch((e) => console.log(`[auto notice failed] ${product.id}: ${e?.stack || e}`)));
+      ctx.waitUntil(releaseHealthCheck(env, product).catch((e) => console.log(`[health check failed] ${product.id}: ${e?.stack || e}`)));
+    }
   }
 };

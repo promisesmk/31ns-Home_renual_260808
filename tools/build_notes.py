@@ -133,17 +133,17 @@ def header(p, current):
 <div class="shell header-inner">
 <a class="brand" href="{p}#top" aria-label="31NS-Tech"><span class="brand-lockup"><img class="brand-logo" src="{p}assets/brand-logo.png" alt="31NS-Tech" width="252" height="74"></span></a>
 <nav class="desktop-nav" aria-label="주 메뉴"><a href="{p}notes/"{current}>기술 노트</a></nav>
-<div class="header-actions"><nav class="lang-switch" aria-label="언어 선택"><a href="./" hreflang="ko" lang="ko" aria-current="true">한국어</a><span class="lang-switch-sep" aria-hidden="true">/</span><a href="{p}en/" hreflang="en" lang="en">EN</a></nav><a class="header-login" href="/pcb-viewer/#download">무료 다운로드</a><a class="button button-small button-light home-return" href="{p}#technical-resources-section" aria-label="메인 홈페이지로 돌아가기">← 메인으로</a>
+<div class="header-actions"><nav class="lang-switch" aria-label="언어 선택"><a href="./" hreflang="ko" lang="ko" aria-current="true">한국어</a><span class="lang-switch-sep" aria-hidden="true">/</span><a href="{p}en/" hreflang="en" lang="en">EN</a></nav><a class="header-login" href="/pcb-3d-builder/#download">무료 다운로드</a><a class="button button-small button-light home-return" href="{p}#technical-resources-section" aria-label="메인 홈페이지로 돌아가기">← 메인으로</a>
 <button id="mobile-menu-toggle" class="mobile-menu-toggle" type="button" aria-label="메뉴 열기" aria-expanded="false" aria-controls="mobile-menu"><svg class="icon-open" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 8h16M4 16h16"></path></svg><svg class="icon-close" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"></path></svg></button></div>
 </div>
-<div class="mobile-menu" id="mobile-menu" inert><div><nav class="shell" aria-label="모바일 메뉴"><div role="group" class="lang-switch mobile-lang" aria-label="언어 선택"><a href="./" hreflang="ko" lang="ko" aria-current="true">한국어</a><span class="lang-switch-sep" aria-hidden="true">/</span><a href="{p}en/" hreflang="en" lang="en">EN</a></div><a class="mobile-menu-link" href="{p}notes/">기술 노트<span aria-hidden="true">↗</span></a><a class="mobile-menu-link header-login-mobile" href="/pcb-viewer/#download">무료 다운로드<span aria-hidden="true">↗</span></a><a class="button button-light mobile-consult" href="{p}#consultation-section">프로젝트 상담 ↗</a></nav></div></div>
+<div class="mobile-menu" id="mobile-menu" inert><div><nav class="shell" aria-label="모바일 메뉴"><div role="group" class="lang-switch mobile-lang" aria-label="언어 선택"><a href="./" hreflang="ko" lang="ko" aria-current="true">한국어</a><span class="lang-switch-sep" aria-hidden="true">/</span><a href="{p}en/" hreflang="en" lang="en">EN</a></div><a class="mobile-menu-link" href="{p}notes/">기술 노트<span aria-hidden="true">↗</span></a><a class="mobile-menu-link header-login-mobile" href="/pcb-3d-builder/#download">무료 다운로드<span aria-hidden="true">↗</span></a><a class="button button-light mobile-consult" href="{p}#consultation-section">프로젝트 상담 ↗</a></nav></div></div>
 </header>'''
 
 
 def footer(p):
     ko = [('서비스', [('인증·제품화 진단', 'services/product-readiness/'), ('인증 대응', 'services/product-readiness/#certification'), ('RF 전도 측정 · 튜닝', '2.4ghz.html#rf-tuning-report'), ('회로 · PCB 설계', '#capabilities-section')]),
           ('자료', [('기술 노트', 'notes/'), ('2.4GHz 무선 설계', '2.4ghz.html'), ('RF Q&amp;A', 'rf-faq/'), ('개발 사례', '#case-studies-section')]),
-          ('도구', [('PCB 3D Builder', 'pcb-viewer/'), ('사용 가이드', 'pcb-viewer/guide/'), ('PCB Viewer · 곧 공개', None)]),
+          ('도구', [('PCB 3D Builder', 'pcb-3d-builder/'), ('사용 가이드', 'pcb-3d-builder/guide/'), ('PCB Viewer', 'pcb-viewer/'), ('사용 가이드', 'pcb-viewer/guide/')]),
           ('회사', [('상담 문의', '#consultation-section'), ('nskim@31ns.kr', 'mailto:nskim@31ns.kr'), ('개인정보처리방침', 'privacy/')])]
     cols = ''.join('<div><p>' + h + '</p><ul>' + ''.join(
         f'<li><span>{t}</span></li>' if u is None else f'<li><a href="{u if u.startswith("mailto") else p + u}">{t}</a></li>' for t, u in items) + '</ul></div>' for h, items in ko)

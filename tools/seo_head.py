@@ -30,17 +30,29 @@ PAGES = {
     'en/rf-faq/index.html': ('/en/rf-faq/', 'en', '50 Practical RF & BLE Questions Answered | 31NS-Tech',
                              '50 practical questions and answers on RF, antennas, low-power BLE, reliability, certification and production.',
                              'website', 'rf-faq/index.html'),
-    'pcb-viewer/index.html': ('/pcb-viewer/', 'ko', 'PCB 3D Builder | 무료 PCB 3D STEP 변환 프로그램 (PADS ASC · 거버 · DXF) — 31NS-Tech',
+    'pcb-3d-builder/index.html': ('/pcb-3d-builder/', 'ko', 'PCB 3D Builder | 무료 PCB 3D STEP 변환 프로그램 (PADS ASC · 거버 · DXF) — 31NS-Tech',
                               'PADS ASC · 거버 + 좌표 · DXF를 끌어다 놓으면 부품까지 붙은 PCB 3D STEP을 만드는 무료 Windows 프로그램. KiCad 3D 모델 자동 매칭, 케이스 높이 확인.',
-                              'website', 'en/pcb-viewer/index.html'),
-    'pcb-viewer/guide/index.html': ('/pcb-viewer/guide/', 'ko', 'PCB 3D Builder 사용 가이드 | 보드 입력부터 STEP 저장까지 — 31NS-Tech',
+                              'website', 'en/pcb-3d-builder/index.html'),
+    'pcb-3d-builder/guide/index.html': ('/pcb-3d-builder/guide/', 'ko', 'PCB 3D Builder 사용 가이드 | 보드 입력부터 STEP 저장까지 — 31NS-Tech',
                                     'PCB 3D Builder 4.0 사용 가이드: ASC · 거버 · DXF 입력, 3D 자동 채우기, 부품 확인 · 보정, 3D 자유 배치, STEP 저장과 문제 해결.',
-                                    'article', 'en/pcb-viewer/guide/index.html'),
-    'en/pcb-viewer/index.html': ('/en/pcb-viewer/', 'en', 'PCB 3D Builder | Free PCB to 3D STEP Converter (PADS ASC · Gerber · DXF) — 31NS-Tech',
+                                    'article', 'en/pcb-3d-builder/guide/index.html'),
+    'en/pcb-3d-builder/index.html': ('/en/pcb-3d-builder/', 'en', 'PCB 3D Builder | Free PCB to 3D STEP Converter (PADS ASC · Gerber · DXF) — 31NS-Tech',
                                  'Free Windows program that turns PADS ASC, Gerber + placement or DXF into a 3D STEP of the populated PCB, with KiCad 3D model matching and height checks.',
-                                 'website', 'pcb-viewer/index.html'),
-    'en/pcb-viewer/guide/index.html': ('/en/pcb-viewer/guide/', 'en', 'PCB 3D Builder User Guide | From Board Input to STEP Export — 31NS-Tech',
+                                 'website', 'pcb-3d-builder/index.html'),
+    'en/pcb-3d-builder/guide/index.html': ('/en/pcb-3d-builder/guide/', 'en', 'PCB 3D Builder User Guide | From Board Input to STEP Export — 31NS-Tech',
                                        'Step-by-step PCB 3D Builder 4.0 guide: ASC, Gerber and DXF input, 3D auto-fill, part check and adjust, free placement, STEP export and troubleshooting.',
+                                       'article', 'pcb-3d-builder/guide/index.html'),
+    'pcb-viewer/index.html': ('/pcb-viewer/', 'ko', 'PCB Viewer | 무료 PCB 뷰어 (PADS ASC · KiCad · 거버) — 31NS-Tech',
+                              'CAD 프로그램 없이 PADS ASC · KiCad · 거버 파일을 열어 PCB를 확인하는 무료 Windows 프로그램. 부품 · 넷 찾기, 층 보기, 배선 길이, 두 판 비교.',
+                              'website', 'en/pcb-viewer/index.html'),
+    'pcb-viewer/guide/index.html': ('/pcb-viewer/guide/', 'ko', 'PCB Viewer 사용 가이드 | 보드 열기부터 두 판 비교까지 — 31NS-Tech',
+                                    'PCB Viewer-Lite 0.2.0 사용 가이드: ASC · KiCad · 거버 열기, 거버에서 부품 찾기, 층 보기, 넷 강조, 거리 · 배선 길이 재기, 두 판 비교.',
+                                    'article', 'en/pcb-viewer/guide/index.html'),
+    'en/pcb-viewer/index.html': ('/en/pcb-viewer/', 'en', 'PCB Viewer | Free PCB Viewer for PADS ASC, KiCad and Gerber — 31NS-Tech',
+                                 'Free Windows program to open PADS ASC, KiCad and Gerber files without a CAD program: find parts and nets, view layers, measure net length, compare revisions.',
+                                 'website', 'pcb-viewer/index.html'),
+    'en/pcb-viewer/guide/index.html': ('/en/pcb-viewer/guide/', 'en', 'PCB Viewer User Guide | From Opening a Board to Comparing Revisions — 31NS-Tech',
+                                       'PCB Viewer-Lite 0.2.0 user guide: open ASC, KiCad and Gerber files, find parts in Gerber, view layers, highlight nets, measure, and compare two revisions.',
                                        'article', 'pcb-viewer/guide/index.html'),
     'cases/industrial-iot/index.html': ('/cases/industrial-iot/', 'ko', '산업용 설비 예측진단 센서 개발 사례 | 진동 · 초음파 · RS-485 — 31NS-Tech',
                                         '25 × 49 × 15mm 외함에 3축 진동 · 경사 · 초음파 센서를 담은 설비 부착형 예측진단 센서. 센서 보드 회로 · 아트워크와 RS-485 통신 설계, 사양과 고장별 측정 파형.',
@@ -144,25 +156,38 @@ STRUCTURED = {
         organization('en'),
         {'@type': 'WebSite', '@id': f'{SITE}/en/#website', 'url': f'{SITE}/en/', 'name': '31NS-Tech',
          'inLanguage': 'en', 'publisher': {'@id': ORG_ID}}]},
-    'pcb-viewer/index.html': {'@context': 'https://schema.org', '@type': 'SoftwareApplication',
+    'pcb-3d-builder/index.html': {'@context': 'https://schema.org', '@type': 'SoftwareApplication',
                               'name': 'PCB 3D Builder', 'softwareVersion': '4.0.1',
                               'applicationCategory': 'DesignApplication',
                               'operatingSystem': 'Windows 10, Windows 11 (64-bit)',
                               'screenshot': [f'{SITE}/assets/pcb3d/step4-parts-3d.webp', f'{SITE}/assets/pcb3d/step1-drop.webp', f'{SITE}/assets/pcb3d/step5-check.webp'], 'image': f'{SITE}/assets/og-pcb3d.png',
-                              'url': f'{SITE}/pcb-viewer/', 'inLanguage': 'ko-KR',
+                              'url': f'{SITE}/pcb-3d-builder/', 'inLanguage': 'ko-KR',
                               'description': 'PADS ASCII(.asc) 또는 DXF(필요하면 좌표 파일)로 부품이 배치된 PCB 3D STEP 모델을 만드는 Windows 프로그램',
                               'offers': {'@type': 'Offer', 'price': '0', 'priceCurrency': 'KRW'},
                               'publisher': {'@type': 'Organization', '@id': ORG_ID, 'name': '31NS-Tech', 'url': f'{SITE}/'}},
-    'en/pcb-viewer/index.html': {'@context': 'https://schema.org', '@type': 'SoftwareApplication',
+    'en/pcb-3d-builder/index.html': {'@context': 'https://schema.org', '@type': 'SoftwareApplication',
                                  'name': 'PCB 3D Builder', 'softwareVersion': '4.0.1',
                                  'applicationCategory': 'DesignApplication',
                                  'operatingSystem': 'Windows 10, Windows 11 (64-bit)',
                                  'screenshot': [f'{SITE}/assets/pcb3d/step4-parts-3d.webp', f'{SITE}/assets/pcb3d/step1-drop.webp', f'{SITE}/assets/pcb3d/step5-check.webp'], 'image': f'{SITE}/assets/og-pcb3d.png',
-                              'url': f'{SITE}/en/pcb-viewer/', 'inLanguage': 'en',
+                              'url': f'{SITE}/en/pcb-3d-builder/', 'inLanguage': 'en',
                                  'description': 'A Windows program that builds a 3D STEP model of a populated PCB from PADS ASCII (.asc), or from DXF with a placement file',
                                  'offers': {'@type': 'Offer', 'price': '0', 'priceCurrency': 'KRW'},
                                  'publisher': {'@type': 'Organization', '@id': ORG_ID, 'name': '31NS-Tech', 'url': f'{SITE}/'}},
 }
+
+
+def viewer_app(path, lang, desc):
+    return {'@context': 'https://schema.org', '@type': 'SoftwareApplication', 'name': 'PCB Viewer', 'alternateName': 'PCB Viewer-Lite', 'softwareVersion': '0.2.0',
+            'applicationCategory': 'DesignApplication', 'operatingSystem': 'Windows 10, Windows 11 (64-bit)',
+            'screenshot': [f'{SITE}/assets/pcb-viewer/{n}.webp' for n in ('board', 'find-part', 'net-highlight', 'net-length')],
+            'image': f'{SITE}/assets/og-pcb-viewer.png', 'url': SITE + path, 'inLanguage': lang, 'description': desc,
+            'offers': {'@type': 'Offer', 'price': '0', 'priceCurrency': 'KRW'},
+            'publisher': {'@type': 'Organization', '@id': ORG_ID, 'name': '31NS-Tech', 'url': f'{SITE}/'}}
+
+
+STRUCTURED['pcb-viewer/index.html'] = viewer_app('/pcb-viewer/', 'ko-KR', 'PADS ASC · KiCad · 거버 파일을 열어 PCB 설계를 보고 확인하는 Windows 프로그램')
+STRUCTURED['en/pcb-viewer/index.html'] = viewer_app('/en/pcb-viewer/', 'en', 'A Windows program for opening and checking PCB designs from PADS ASC, KiCad and Gerber files')
 
 
 def service(path, name, service_type, lang):
@@ -177,13 +202,15 @@ STRUCTURED['en/services/product-readiness/index.html'] = service('en/services/pr
 
 # Breadcrumbs (Home > section > page) and article types for pages without their own structured data
 CRUMB = {
-    'ko': {'home': '홈', 'cases': ('개발 사례', '/#case-studies-section'), 'res': ('기술 자료', '/#technical-resources-section'), 'pcb': ('PCB 3D Builder', '/pcb-viewer/'), 'svc': ('인증·제품화 진단', '/#review-section'), 'notes': ('기술 노트', '/notes/')},
-    'en': {'home': 'Home', 'cases': ('Case Studies', '/en/#case-studies-section'), 'res': ('Resources', '/en/#technical-resources-section'), 'pcb': ('PCB 3D Builder', '/en/pcb-viewer/'), 'svc': ('Cert Readiness', '/en/#review-section')},
+    'ko': {'home': '홈', 'cases': ('개발 사례', '/#case-studies-section'), 'res': ('기술 자료', '/#technical-resources-section'), 'pcb': ('PCB 3D Builder', '/pcb-3d-builder/'), 'viewer': ('PCB Viewer', '/pcb-viewer/'), 'svc': ('인증·제품화 진단', '/#review-section'), 'notes': ('기술 노트', '/notes/')},
+    'en': {'home': 'Home', 'cases': ('Case Studies', '/en/#case-studies-section'), 'res': ('Resources', '/en/#technical-resources-section'), 'pcb': ('PCB 3D Builder', '/en/pcb-3d-builder/'), 'viewer': ('PCB Viewer', '/en/pcb-viewer/'), 'svc': ('Cert Readiness', '/en/#review-section')},
 }
 TRAIL = {  # path -> parent crumbs before the page itself
     '2.4ghz.html': ['res'], 'en/2.4ghz.html': ['res'], 'rf-faq/index.html': ['res'], 'en/rf-faq/index.html': ['res'],
+    'pcb-3d-builder/index.html': ['res'], 'en/pcb-3d-builder/index.html': ['res'],
+    'pcb-3d-builder/guide/index.html': ['res', 'pcb'], 'en/pcb-3d-builder/guide/index.html': ['res', 'pcb'],
     'pcb-viewer/index.html': ['res'], 'en/pcb-viewer/index.html': ['res'],
-    'pcb-viewer/guide/index.html': ['res', 'pcb'], 'en/pcb-viewer/guide/index.html': ['res', 'pcb'],
+    'pcb-viewer/guide/index.html': ['res', 'viewer'], 'en/pcb-viewer/guide/index.html': ['res', 'viewer'],
     'cases/industrial-iot/index.html': ['cases'], 'en/cases/industrial-iot/index.html': ['cases'],
     'cases/golf-grip-sensor/index.html': ['cases'], 'en/cases/golf-grip-sensor/index.html': ['cases'],
     'services/product-readiness/index.html': [], 'en/services/product-readiness/index.html': [],
@@ -197,16 +224,20 @@ ARTICLE = {  # path -> (type, image)
     'en/cases/industrial-iot/index.html': ('Article', '/assets/cases/industrial-sensor-product.webp'),
     'cases/golf-grip-sensor/index.html': ('Article', '/assets/og-image.png'),
     'en/cases/golf-grip-sensor/index.html': ('Article', '/assets/og-image.png'),
-    'pcb-viewer/guide/index.html': ('TechArticle', '/assets/pcb3d/step4-parts-3d.webp'),
-    'en/pcb-viewer/guide/index.html': ('TechArticle', '/assets/pcb3d/step4-parts-3d.webp'),
+    'pcb-3d-builder/guide/index.html': ('TechArticle', '/assets/pcb3d/step4-parts-3d.webp'),
+    'en/pcb-3d-builder/guide/index.html': ('TechArticle', '/assets/pcb3d/step4-parts-3d.webp'),
+    'pcb-viewer/guide/index.html': ('TechArticle', '/assets/pcb-viewer/board.webp'),
+    'en/pcb-viewer/guide/index.html': ('TechArticle', '/assets/pcb-viewer/board.webp'),
 }
 # Images listed in the sitemap (helps image search for the product pages)
 SITEMAP_IMAGES = {
-    'pcb-viewer/index.html': ['/assets/og-pcb3d.png', '/assets/pcb3d/hero-3d-board.webp', '/assets/pcb3d/step1-drop.webp', '/assets/pcb3d/step2-loading.webp', '/assets/pcb3d/step3-board-confirm.webp', '/assets/pcb3d/step4-parts-3d.webp', '/assets/pcb3d/step5-check.webp', '/assets/pcb3d/step6-step-save.webp'],
+    'pcb-3d-builder/index.html': ['/assets/og-pcb3d.png', '/assets/pcb3d/hero-3d-board.webp', '/assets/pcb3d/step1-drop.webp', '/assets/pcb3d/step2-loading.webp', '/assets/pcb3d/step3-board-confirm.webp', '/assets/pcb3d/step4-parts-3d.webp', '/assets/pcb3d/step5-check.webp', '/assets/pcb3d/step6-step-save.webp'],
     'cases/industrial-iot/index.html': ['/assets/cases/industrial-sensor-product.webp', '/assets/cases/industrial-sensor.webp'],
     '2.4ghz.html': ['/assets/rf-report/rf-tuning-report-p1.webp', '/assets/rf-report/rf-tuning-report-p3.webp'],
 }
-SITEMAP_IMAGES['en/pcb-viewer/index.html'] = SITEMAP_IMAGES['pcb-viewer/index.html']
+SITEMAP_IMAGES['en/pcb-3d-builder/index.html'] = SITEMAP_IMAGES['pcb-3d-builder/index.html']
+SITEMAP_IMAGES['pcb-viewer/index.html'] = SITEMAP_IMAGES['en/pcb-viewer/index.html'] = ['/assets/og-pcb-viewer.png'] + [
+    f'/assets/pcb-viewer/{n}.webp' for n in ('six-layer', 'board', 'find-part', 'net-highlight', 'single-layer', 'net-length', 'gerber-find-part')]
 
 
 def faq_from_page(path, lang):
@@ -235,7 +266,7 @@ def graph_for(path):
         nodes.append({'@type': kind, 'headline': title.split(' — ')[0][:110], 'description': desc, 'url': SITE + url_path,
                       'mainEntityOfPage': SITE + url_path, 'inLanguage': 'ko-KR' if lang == 'ko' else 'en', 'image': SITE + image,
                       'dateModified': LASTMOD.get(path), 'author': {'@id': ORG_ID}, 'publisher': {'@id': ORG_ID}})
-    if path in ('pcb-viewer/index.html', 'en/pcb-viewer/index.html',
+    if path in ('pcb-3d-builder/index.html', 'en/pcb-3d-builder/index.html', 'pcb-viewer/index.html', 'en/pcb-viewer/index.html',
                 'services/product-readiness/index.html', 'en/services/product-readiness/index.html'):
         nodes.append(faq_from_page(path, lang))
     if not nodes:
@@ -245,22 +276,26 @@ def graph_for(path):
 
 # Sitemap lastmod: only where the content change date is known (YYYY-MM-DD). Pages not listed get no lastmod.
 LASTMOD = {
-    'index.html': '2026-12-27',
-    'en/index.html': '2026-12-27',
+    'index.html': '2026-12-28',
+    'en/index.html': '2026-12-28',
     '2.4ghz.html': '2026-12-06',
     'en/2.4ghz.html': '2026-12-06',
     'rf-faq/index.html': '2026-12-06',
     'en/rf-faq/index.html': '2026-12-06',
-    'pcb-viewer/index.html': '2026-10-24',
-    'pcb-viewer/guide/index.html': '2026-10-23',
-    'en/pcb-viewer/index.html': '2026-10-24',
-    'en/pcb-viewer/guide/index.html': '2026-10-23',
+    'pcb-3d-builder/index.html': '2026-12-28',
+    'pcb-3d-builder/guide/index.html': '2026-12-28',
+    'en/pcb-3d-builder/index.html': '2026-12-28',
+    'en/pcb-3d-builder/guide/index.html': '2026-12-28',
+    'pcb-viewer/index.html': '2026-12-28',
+    'pcb-viewer/guide/index.html': '2026-12-28',
+    'en/pcb-viewer/index.html': '2026-12-28',
+    'en/pcb-viewer/guide/index.html': '2026-12-28',
     'cases/industrial-iot/index.html': '2026-10-19',
     'en/cases/industrial-iot/index.html': '2026-10-19',
     'cases/golf-grip-sensor/index.html': '2026-10-19',
     'en/cases/golf-grip-sensor/index.html': '2026-10-19',
-    'privacy/index.html': '2026-10-23',
-    'en/privacy/index.html': '2026-10-23',
+    'privacy/index.html': '2026-12-28',
+    'en/privacy/index.html': '2026-12-28',
     'services/product-readiness/index.html': '2026-12-26',
     'en/services/product-readiness/index.html': '2026-12-26',
 }
@@ -295,7 +330,9 @@ BING_SITE_VERIFICATION = ''
 OG_ALT = {'ko': '31NS-Tech — 회로에서 제품까지', 'en': '31NS-Tech — From circuit to product'}
 # Pages with their own share image: path -> (image URL, alt by language)
 PCB_OG = (f'{SITE}/assets/og-pcb3d.png', {'ko': 'PCB 3D Builder — 부품까지 붙은 PCB 3D STEP', 'en': 'PCB 3D Builder — a 3D STEP of the populated PCB'})
-OG_PAGE = {k: PCB_OG for k in ('pcb-viewer/index.html', 'pcb-viewer/guide/index.html', 'en/pcb-viewer/index.html', 'en/pcb-viewer/guide/index.html')}
+OG_PAGE = {k: PCB_OG for k in ('pcb-3d-builder/index.html', 'pcb-3d-builder/guide/index.html', 'en/pcb-3d-builder/index.html', 'en/pcb-3d-builder/guide/index.html')}
+VIEWER_OG = (f'{SITE}/assets/og-pcb-viewer.png', {'ko': 'PCB Viewer — PADS ASC · KiCad · 거버를 열어 보드 확인', 'en': 'PCB Viewer — open PADS ASC, KiCad and Gerber boards'})
+OG_PAGE |= {k: VIEWER_OG for k in ('pcb-viewer/index.html', 'pcb-viewer/guide/index.html', 'en/pcb-viewer/index.html', 'en/pcb-viewer/guide/index.html')}
 
 STRIP = [
     r'<title>.*?</title>',

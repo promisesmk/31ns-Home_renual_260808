@@ -1,5 +1,6 @@
-// PCB 3D Builder page (KO and EN): shows the latest release, takes a question / use case in exchange for a
+// Download area of the PCB 3D Builder and PCB Viewer pages (KO and EN): shows the latest release, takes a question / use case in exchange for a
 // one-time download code sent by email, and posts the code to the download server. Server: workers/pcb3d-api.
+// The program comes from the markup: data-product="viewer" data-product-name="PCB Viewer-Lite" (default: PCB 3D Builder).
 (() => {
   'use strict';
   const EN = document.documentElement.lang === 'en';
@@ -9,6 +10,8 @@
 
   const area = document.querySelector('.pv-download[data-download-area]');
   if (!area) return;
+  const PRODUCT = area.dataset.product || 'pcb3d';
+  const PRODUCT_NAME = area.dataset.productName || 'PCB 3D Builder';
   const title = area.querySelector('[data-release-title]');
   const details = area.querySelector('[data-release-details]');
   const manualArea = area.querySelector('[data-manual-area]');
@@ -32,7 +35,7 @@
     filled: 'The code from your email is filled in. Press "Download installer".',
     timeUp: 'The code has expired. Press "Send the code again" to get a new one.',
     checking: 'Checking the code…',
-    starting: 'Your download is starting. It is about 180 MB, so it may take a few minutes.',
+    starting: (mb) => `Your download is starting.${mb ? ` It is about ${mb} MB${mb >= 100 ? ', so it may take a few minutes' : ''}.` : ''}`,
     used: 'This code has already been used. Leave a new request to get a new code.',
     expired: 'This code has expired (10 minutes). Request a new code.',
     unknown: 'This code was not found. Check it and try again.',
@@ -45,7 +48,7 @@
     filled: '메일의 코드가 입력되었습니다. [설치 파일 다운로드]를 눌러 주세요.',
     timeUp: '코드 유효 시간이 지났습니다. [코드 다시 보내기]를 눌러 새 코드를 받아 주세요.',
     checking: '코드를 확인하고 있습니다…',
-    starting: '다운로드를 시작합니다. 약 180MB라 몇 분 걸릴 수 있습니다.',
+    starting: (mb) => `다운로드를 시작합니다.${mb ? (mb >= 100 ? ` 약 ${mb}MB라 몇 분 걸릴 수 있습니다.` : ` 파일 크기는 약 ${mb}MB입니다.`) : ''}`,
     used: '이미 사용한 코드입니다. 새로 신청하면 새 코드를 받을 수 있습니다.',
     expired: '유효 시간(10분)이 지난 코드입니다. 새 코드를 받아 주세요.',
     unknown: '코드를 찾을 수 없습니다. 다시 확인해 주세요.',
@@ -87,6 +90,7 @@
   let turnstileWidget = null;
   let requestId = null;
   let timer = null;
+  let installerMb = 0;
 
   function showMessage(text, kind = '') {
     message.textContent = text;
@@ -140,18 +144,20 @@
   }
 
   async function loadRelease() {
-    const { ok, data } = await api('/api/release');
-    if (!ok || !data.available) {
+    const { ok, data } = await api(`/api/release?product=${PRODUCT}`);
+    // A server that does not know this product answers with the default one: never offer the wrong installer.
+    if (!ok || !data.available || (data.product || 'pcb3d') !== PRODUCT) {
       showMessage(T.notConfigured);
       setEnabled(false);
       return;
     }
     const version = String(data.tag || '').replace(/^v/i, '');
-    title.textContent = `PCB 3D Builder ${version}`.trim();
+    title.textContent = `${PRODUCT_NAME} ${version}`.trim();
     details.querySelector('[data-release="version"]').textContent = version || '-';
     details.querySelector('[data-release="size"]').textContent = formatSize(data.installer?.size);
+    installerMb = Math.round((data.installer?.size || 0) / (1024 * 1024));
     if (data.manual) {
-      manualArea.querySelector('[data-manual-link]').href = `${API}/manual`;
+      manualArea.querySelector('[data-manual-link]').href = `${API}/manual?product=${PRODUCT}`;
       manualArea.hidden = false;
     }
     details.hidden = false;
@@ -213,6 +219,7 @@
     event.preventDefault();
     const form = new FormData(requestForm);
     const payload = {
+      product: PRODUCT,
       lang: EN ? 'en' : 'ko',
       category: form.get('category'),
       title: String(form.get('title') || '').trim(),
@@ -262,7 +269,7 @@
     redeemForm.elements.code.value = code;
     showMessage(T.checking);
     // Check first so wrong / used codes get a message here instead of an error page.
-    const { ok, data } = await api('/api/code-check', { code });
+    const { ok, data } = await api('/api/code-check', { code, product: PRODUCT });
     if (!ok) {
       showMessage(ERRORS[data.error] || ERRORS.server_error, 'error');
       return;
@@ -271,7 +278,7 @@
       showMessage(T[data.state] || T.unknown, 'error');
       return;
     }
-    showMessage(T.starting, 'ok');
+    showMessage(T.starting(installerMb), 'ok');
     if (installHelp) installHelp.open = true; // the next step is installing: show how to get past the Windows warning
     // A regular form post: the browser downloads the file and stays on this page.
     redeemForm.action = `${API}/download`;

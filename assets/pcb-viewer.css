@@ -331,3 +331,12 @@
   .qg-step p { font-size: 14px; }
   .qg-close { top: 8px; right: 8px; }
 }
+
+/* PCB Viewer 소개 · 가이드: 프로그램 화면 그림과 예제 보드 출처 */
+.pv-hero-screen img { border: 1px solid #d5d5dd; border-radius: 12px; }
+.pv-guide-shot { margin: 18px 0 26px; max-width: 760px; justify-self: auto; }
+.pv-credit { margin: 32px 0 0; font-size: 12.5px; line-height: 1.7; color: #6b6b75; }
+.pv-credit a { text-decoration: underline; text-underline-offset: 3px; }
+.pv-guide-order { list-style: decimal; padding-left: 22px; }
+.pv-guide-order > li { list-style: decimal; display: list-item; padding-left: 4px; margin: 0 0 12px; }
+.pv-guide-order > li::before { content: none; }

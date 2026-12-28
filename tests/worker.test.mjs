@@ -1,4 +1,4 @@
-// PCB 3D Builder 다운로드 서버 시험. 로컬 Worker(가짜 설치 파일)를 상대로 실제 HTTP 요청을 보냅니다.
+// 프로그램(PCB 3D Builder · PCB Viewer-Lite) 다운로드 서버 시험. 로컬 Worker(가짜 설치 파일)를 상대로 실제 HTTP 요청을 보냅니다.
 // 준비: npm run worker (다른 터미널, .dev.vars 필요) → npm test
 // 로컬 서버는 RESEND_API_KEY가 없으므로 메일 대신 응답의 devCode로 코드를 받습니다(운영 서버에는 없음).
 import { test } from 'node:test';
@@ -304,4 +304,97 @@ test('릴리스 설명의 마크다운 기호는 안내 문구에서 빠진다',
   if (!html.includes('name="notes_ko"')) return; // already sent in this local DB
   const notes = /name="notes_ko"[^>]*>([^<]*)</.exec(html)[1];
   assert.equal(/(^|\n)#|\*\*/.test(notes), false);
+});
+
+// ---------- 제품 구분 (PCB 3D Builder · PCB Viewer-Lite) ----------
+
+test('제품 값이 없거나 모르는 값이면 PCB 3D Builder로 처리한다', async () => {
+  for (const query of ['', '?product=pcb3d', '?product=nope', '?product=constructor']) {
+    const data = await (await fetch(`${BASE}/api/release${query}`)).json();
+    assert.equal(data.product, 'pcb3d', query);
+    assert.match(data.name, /PCB 3D Builder/);
+  }
+});
+
+test('viewer 릴리스 정보와 설명서: 설명서가 없으면 null이고 404', async () => {
+  const data = await (await fetch(`${BASE}/api/release?product=viewer`)).json();
+  assert.equal(data.product, 'viewer');
+  assert.match(data.name, /PCB Viewer-Lite/);
+  assert.equal(data.manual, null);
+  assert.equal((await fetch(`${BASE}/manual?product=viewer`)).status, 404);
+});
+
+test('코드는 신청한 제품의 파일만 준다(폼의 제품 값으로 바꿀 수 없음)', async () => {
+  const viewer = await newCode({ product: 'viewer' });
+  assert.equal((await post('/api/code-check', { code: viewer, product: 'viewer' })).data.state, 'valid');
+  assert.equal((await post('/api/code-check', { code: viewer, product: 'pcb3d' })).data.state, 'unknown');
+  const res = await fetch(`${BASE}/download`, { method: 'POST', body: new URLSearchParams({ code: viewer, lang: 'ko', product: 'pcb3d' }) });
+  assert.equal(res.status, 200);
+  assert.match(res.headers.get('content-disposition'), /PCB_Viewer-Lite_Setup/);
+  assert.match(await res.text(), /not the real PCB Viewer-Lite installer/);
+
+  const builder = await newCode();
+  assert.equal((await post('/api/code-check', { code: builder, product: 'viewer' })).data.state, 'unknown');
+  const res2 = await fetch(`${BASE}/download`, { method: 'POST', body: new URLSearchParams({ code: builder, lang: 'ko', product: 'viewer' }) });
+  assert.match(res2.headers.get('content-disposition'), /PCB3D_Builder_Setup/);
+  await res2.text();
+});
+
+test('viewer 코드를 다시 보내도 viewer 코드이고, 틀린 코드 화면은 해당 제품 페이지로 돌아간다', async () => {
+  const first = await newRequest({ product: 'viewer' });
+  const again = await post('/api/resend-code', { requestId: first.requestId });
+  assert.equal((await post('/api/code-check', { code: again.data.devCode, product: 'viewer' })).data.state, 'valid');
+  for (const [product, path] of [['viewer', '/pcb-viewer/#download'], ['', '/pcb-3d-builder/#download']]) {
+    const res = await fetch(`${BASE}/download`, { method: 'POST', body: new URLSearchParams({ code: 'ZZZZ-ZZZZ', lang: 'ko', product }) });
+    assert.equal(res.status, 410);
+    assert.ok((await res.text()).includes(path), path);
+  }
+});
+
+test('이메일 하루 3번 제한은 제품마다 따로 센다', async () => {
+  const email = `both-${unique()}@example.com`;
+  for (let i = 0; i < 3; i++) await newCode({ email });
+  assert.equal((await post('/api/request', validRequest({ email }))).res.status, 429);
+  await newCode({ email, product: 'viewer' });
+});
+
+test('새 버전 알림 명단은 제품마다 따로이고, 수신 거부도 그 제품만 지운다', async () => {
+  const count = async (p) => Number(/알림 받기 동의: <b>(\d+)명<\/b>/.exec(
+    await (await fetch(`${BASE}/admin/notify?p=${p}`, { headers: adminAuth })).text())[1]);
+  const before = [await count('pcb3d'), await count('viewer')];
+  const email = `two-${unique()}@example.com`;
+  await newRequest({ email, consentUpdates: true });
+  await newRequest({ email, consentUpdates: true, product: 'viewer' });
+  assert.deepEqual([await count('pcb3d'), await count('viewer')], [before[0] + 1, before[1] + 1]);
+
+  // PCB 3D Builder용 서명으로는 viewer 알림을 끊을 수 없다
+  const forged = `${BASE}/unsubscribe?p=viewer&e=${b64url(email)}&t=${unsubToken(email)}`;
+  assert.equal((await fetch(forged, { method: 'POST' })).status, 403);
+  const link = `${BASE}/unsubscribe?p=viewer&e=${b64url(email)}&t=${unsubToken(`viewer:${email}`)}`;
+  assert.match(await (await fetch(link)).text(), /PCB Viewer-Lite/);
+  assert.equal((await fetch(link, { method: 'POST' })).status, 200);
+  assert.deepEqual([await count('pcb3d'), await count('viewer')], [before[0] + 1, before[1]]);
+});
+
+test('자동 안내 일정은 같은 버전 번호라도 제품마다 따로 취소된다', async () => {
+  await newRequest({ email: `plan-${unique()}@example.com`, consentUpdates: true, product: 'viewer' });
+  await runDaily();
+  await new Promise((r) => setTimeout(r, 300));
+  const tag = 'v0.0-dev';
+  const page = async () => (await fetch(`${BASE}/admin/notify?p=viewer`, { headers: adminAuth })).text();
+  assert.match(await page(), /PCB Viewer-Lite 새 버전 안내 메일/);
+  assert.equal((await fetch(`${BASE}/admin/cancel-notice?p=viewer&tag=${tag}&t=${cancelToken(tag)}`, { method: 'POST' })).status, 403);
+  const link = `${BASE}/admin/cancel-notice?p=viewer&tag=${tag}&t=${cancelToken(`viewer:${tag}`)}`;
+  assert.equal((await fetch(link, { method: 'POST' })).status, 200);
+  assert.match(await page(), /자동 발송: <b>취소됨<\/b>/);
+});
+
+test('공개 Q&A에 제품이 표시된다', async () => {
+  const title = `뷰어 공개 시험 ${unique()}`;
+  await newCode({ title, product: 'viewer' });
+  const id = await latestRequestId(title);
+  const form = new URLSearchParams({ action: 'approve', title, body: '거버 파일만으로도 부품을 찾을 수 있는지 궁금합니다.' });
+  await fetch(`${BASE}/admin/r/${id}?t=${reviewToken(id)}`, { method: 'POST', body: form });
+  const { items } = await (await fetch(`${BASE}/api/qna`)).json();
+  assert.equal(items.find((x) => x.id === id)?.product, 'viewer');
 });
