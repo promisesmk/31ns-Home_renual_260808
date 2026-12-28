@@ -133,6 +133,29 @@
     if (!event.target.closest('header')) setMenuOpen(false);
   });
 
+  // 첫 화면 보드 영상: 화면에 보이면 재생. 브라우저가 자동 재생을 막으면 첫 클릭 · 키 · 스크롤 때 다시 시도. 멈춤 버튼을 누르면 그대로 멈춤
+  const boardVideo = document.querySelector('.hero-board video');
+  if (boardVideo) {
+    const ko = document.documentElement.lang === 'ko';
+    let stopped = false, visible = true;
+    boardVideo.muted = true;
+    const button = document.createElement('button');
+    button.type = 'button'; button.className = 'hero-board-toggle';
+    const label = () => { button.textContent = boardVideo.paused ? (ko ? '영상 재생' : 'Play video') : (ko ? '영상 멈춤' : 'Pause video'); };
+    const tryPlay = () => { if (!stopped && visible && boardVideo.paused) boardVideo.play().catch(() => {}); };
+    button.addEventListener('click', () => { stopped = !boardVideo.paused; if (stopped) boardVideo.pause(); else boardVideo.play().catch(() => {}); });
+    for (const type of ['play', 'pause']) boardVideo.addEventListener(type, label);
+    for (const type of ['pointerdown', 'keydown', 'touchstart', 'scroll']) window.addEventListener(type, (event) => { if (event.target !== button) tryPlay(); }, { passive: true });
+    boardVideo.addEventListener('canplay', tryPlay);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) tryPlay(); });
+    if ('IntersectionObserver' in window) new IntersectionObserver((entries) => {
+      visible = entries[entries.length - 1].isIntersecting;
+      if (visible) tryPlay(); else boardVideo.pause();
+    }).observe(boardVideo);
+    document.querySelector('.hero-board figcaption')?.append(button);
+    label(); tryPlay();
+  }
+
   // 상단 메뉴의 펼침 메뉴(인증·제품화 진단, PCB Tools): 이름을 누르면 해당 섹션으로 이동, 마우스를 올리거나 화살표를 누르면 하위 메뉴를 열고, 벗어나거나 Esc · 항목 선택 시 닫음
   for (const navMenu of document.querySelectorAll('.nav-menu')) {
     const toggle = navMenu.querySelector('.nav-menu-toggle');
