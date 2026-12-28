@@ -302,7 +302,7 @@
   if (linked) {
     redeemForm.elements.code.value = linked;
     showMessage(T.filled, 'ok');
-    history.replaceState(null, '', location.pathname + location.hash);
+    history.replaceState(history.state, '', location.pathname + location.hash);
     // Bring the code field and the download button to the middle of the screen. The release box above it is
     // filled in from the server and images / video settle late; both push the form down after the browser's
     // own jump to #download. So scroll once they are done, then keep the button in view for a few seconds

@@ -55,7 +55,7 @@ npm test                    # 서버 권한 · 다운로드 규칙 자동 테스
 | 공통 디자인 | `assets/site.css`, 하위 페이지 `assets/resources.css`, 기술 역량 목록 `assets/capabilities.css` |
 | 2.4GHz 페이지 | `2.4ghz.html`, `en/2.4ghz.html` |
 | 기술 블로그 | **2026-10-20 삭제**(목록 · 글 · 이미지 `assets/articles/` · `rss.xml` · 하단 링크). 옛 블로그 주소는 `tools/make_redirects.py`로 관련 페이지(기술 자료 섹션 · RF Q&A · 2.4GHz)로 이동. 내용은 git 기록(커밋 a261b16 이전)에 남아 있어 필요하면 되살릴 수 있음 |
-| 하위 페이지의 ‘← 메인으로’ 복귀 | `assets/main-return.js` (메인 · RF Q&A · 2.4GHz · 개발 사례 페이지에서 로드, 이전 이름 `blog-return.js`). 같은 탭에서 메인 → 하위 페이지로 왔으면 보던 메인 위치로, 직접 · 새 탭 접속이면 메인의 기술 자료 섹션으로. 새 하위 페이지를 대상에 넣으려면 스크립트의 `TRIP_PAGES`에 주소를 추가하고, 그 페이지의 복귀 버튼 `href`를 `…/#technical-resources-section`으로, 끝에 이 스크립트를 넣음 |
+| 하위 페이지의 ‘← 이전으로’ | `assets/main-return.js` (한 · 영 메인과 `a.home-return` 버튼이 있는 모든 하위 페이지에서 로드). 같은 탭에서 사이트 안의 다른 페이지를 거쳐 왔으면 바로 그 페이지의 보던 위치로(목차 이동은 건너뜀), 검색 · 메일 · 새 탭으로 바로 들어왔으면 버튼의 `href`(메인의 해당 섹션)로. 새 하위 페이지에는 버튼과 이 스크립트를 함께 넣음 |
 | RF Q&A | `rf-faq/index.html`, `en/rf-faq/index.html` |
 | 인증·제품화 진단 · 인증 대응 (2026-12-06 추가) | 진단 `services/product-readiness/index.html`, 인증 대응(KC · FCC · CE · MIC, 불합격 대책, RF 전도 측정) `services/certification/index.html`, 영어 `en/services/…`, 스타일 `assets/services.css`. 메인 상단 메뉴 첫 항목 ‘인증·제품화 진단’(영어 Cert Readiness)은 메인의 `#review-section`으로 이동. 상단 메뉴 ‘PCB Tools’는 드롭다운(PCB 3D Builder, 공개 후 PCB Viewer 추가 자리 주석 있음). 측정 표기 원칙: RF 전도 측정 · 튜닝은 자체, VNA는 협력 업체 장비, EMC · 방사는 공인 시험기관 협력. 가격 · 기간은 ‘견적 안내’로만 표기 |
 | 개발 사례 상세 페이지 | 메인 사례 카드의 ‘상세 사례 보기’에서 연결. `cases/industrial-iot/`(산업용 예측진단 센서) · `cases/golf-grip-sensor/`(SGLAB 지그립 그립 센서), 영어는 `en/cases/…`, 스타일 `assets/case.css`, 이미지 `assets/cases/`. 산업용 사례는 고객사를 S사 · L사로만 표기하고 협력사 이름 · 로고는 싣지 않음. 부품은 모델명 대신 기능(RF IC, 24-bit ADC 등)으로 표기. 원본 자료는 `scratch/case-industrial-iot/`(깃 · 배포 제외) |
@@ -281,3 +281,10 @@ Sensitive로 저장한 값은 다시 볼 수 없습니다. 로컬 검증이 필�
 - **PCB Viewer 원고 · 그림**: 소스 저장소 `promisesmk/Antigravity-Windows`의 `docs/PCB_Viewer_홈페이지_공개.md`, `docs/pcb_viewer_images/` → `assets/pcb-viewer/*.webp`. 원고에 없는 기능은 쓰지 않는다. 그림이 있는 페이지에는 예제 보드 출처를 남긴다.
 - **홈**: `#pcb-builder-section` 아래 `#pcb-viewer-section`. 두 카드는 같은 배치(소개 | 그림, 아래 3단계)다.
 - **서버**: 제품 구분은 `docs/PCB3D-DOWNLOAD.md` 0장.
+- **홈 "실제 작업"**: 카드 4개(RF 결과서 · 실제 제품 · PCB 3D Builder · PCB Viewer). 1200px 이상 한 줄, 700~1199px 2 × 2, 그 아래 한 장씩.
+- **홈 구조를 바꾸면** `projects/31ns-3d-hq`에서 `npm test`를 실행해 3D 패널이 비지 않는지 확인한다(2026-12-28에 비어 있던 것을 복구).
+
+### 두 프로그램 검색 노출 보완 (2026-12-28)
+
+- PCB Viewer · PCB 3D Builder 소개와 가이드의 H1 · 첫 문단에 검색어(무료 PCB · 거버 뷰어, 3D STEP 변환)를 넣음. 3D Builder FAQ 14, 진단 페이지 "보낼 파일", 기술 노트에서 PCB Viewer로 링크.
+- 화면의 로고는 `assets/brand-logo.webp`(15KB). `brand-logo.png`는 구조화 데이터용으로 유지. 두 소개 페이지 첫 그림은 `-800.webp`를 `srcset`으로 함께 제공하므로 그림을 바꾸면 둘 다 교체.

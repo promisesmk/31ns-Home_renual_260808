@@ -9,6 +9,7 @@ service: review
 status: published
 related:
   - 인증·제품화 진단 — 자주 보는 문제 7가지 | /services/product-readiness/#common-issues
+  - PCB Viewer — 무료 PCB · 거버 뷰어 | /pcb-viewer/
   - RF · BLE 실무 Q&A 50선 | /rf-faq/
 ---
 

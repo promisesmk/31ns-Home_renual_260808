@@ -779,3 +779,19 @@ main .title-animate .eyebrow.eyebrow.eyebrow.title-animate-item-1{animation:titl
   .tool-card .tool-shot{margin-top:18px}
   .tool-card .tool-steps{grid-template-columns:1fr;gap:14px;margin:20px 0 0;padding-top:20px}
 }
+/* 2026-12-28 실제 작업 카드 4개: 넓은 화면은 한 줄, 중간은 2 × 2, 휴대폰은 한 장씩 */
+.proof-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.proof-copy{padding:22px 22px 20px}
+.proof-copy h3{font-size:18px}
+.proof-stats{grid-template-columns:1fr;gap:7px}
+.proof-stats li{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.proof-stats b{font-size:15px;white-space:nowrap}
+.proof-stats span{margin:0;text-align:right}
+.proof-viewer .proof-media{background:#0b0c0e}
+.proof-viewer .proof-media img{object-fit:contain;padding:0}
+.proof .tool-credit{color:#6c6c75}
+@media(max-width:1199px){.proof-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:699px){.proof-grid{grid-template-columns:1fr}}
+/* 무료 도구 카드의 45도 띠 */
+.free-ribbon{position:absolute;top:26px;right:-46px;width:180px;padding:9px 0;transform:rotate(45deg);background:#147a7a;color:#fff;font-size:18px;font-weight:700;line-height:1.2;letter-spacing:.06em;text-align:center;box-shadow:0 3px 10px rgba(0,0,0,.28);pointer-events:none}
+.proof-media-3d img{padding:64px 34px 10px 12px!important}
