@@ -795,3 +795,15 @@ main .title-animate .eyebrow.eyebrow.eyebrow.title-animate-item-1{animation:titl
 /* 무료 도구 카드의 45도 띠 */
 .free-ribbon{position:absolute;top:26px;right:-46px;width:180px;padding:9px 0;transform:rotate(45deg);background:#147a7a;color:#fff;font-size:18px;font-weight:700;line-height:1.2;letter-spacing:.06em;text-align:center;box-shadow:0 3px 10px rgba(0,0,0,.28);pointer-events:none}
 .proof-media-3d img{padding:64px 34px 10px 12px!important}
+/* 2026-12-28 상단 "무료 다운로드": 두 프로그램 중 선택 */
+.download-menu{position:relative}
+.download-menu>summary{display:inline-flex;align-items:center;gap:6px;cursor:pointer;list-style:none;white-space:nowrap}
+.download-menu>summary::-webkit-details-marker{display:none}
+.download-menu[open]>summary{color:#fff}
+.download-menu[open] .nav-menu-caret{transform:rotate(180deg)}
+.download-menu-panel{left:auto;right:0;min-width:300px}
+.download-menu-hint{margin:0;padding:8px 14px 6px;font-size:12px;color:#7fd6d3}
+.download-menu-panel a{display:flex;flex-direction:column;gap:4px;padding:12px 14px;border-radius:8px;line-height:1.45;color:#f1f1f5;text-decoration:none}
+.download-menu-panel a:hover,.download-menu-panel a:focus-visible{background:rgba(255,255,255,.07)}
+@media(max-width:1023px){.header-actions>.download-menu{display:none}}
+@media(min-width:1024px){.header-actions>.download-menu{grid-area:2/1;justify-self:end}.download-menu>summary{line-height:22px}}

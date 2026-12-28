@@ -288,3 +288,7 @@ Sensitive로 저장한 값은 다시 볼 수 없습니다. 로컬 검증이 필�
 
 - PCB Viewer · PCB 3D Builder 소개와 가이드의 H1 · 첫 문단에 검색어(무료 PCB · 거버 뷰어, 3D STEP 변환)를 넣음. 3D Builder FAQ 14, 진단 페이지 "보낼 파일", 기술 노트에서 PCB Viewer로 링크.
 - 화면의 로고는 `assets/brand-logo.webp`(15KB). `brand-logo.png`는 구조화 데이터용으로 유지. 두 소개 페이지 첫 그림은 `-800.webp`를 `srcset`으로 함께 제공하므로 그림을 바꾸면 둘 다 교체.
+
+### 상단 "무료 다운로드" 선택 창 (2026-12-28)
+
+- 모든 페이지의 헤더 `.download-menu`(`<details>`)에서 PCB 3D Builder / PCB Viewer를 고른 뒤 각 `#download`로 이동. 닫기 동작은 `assets/home.js` · `assets/resources.js` 끝. 휴대폰 메뉴는 두 링크를 바로 표시. 기술 노트 헤더는 `tools/build_notes.py`에 같은 코드가 있으므로 함께 수정.

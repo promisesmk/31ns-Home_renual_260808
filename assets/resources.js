@@ -69,3 +69,9 @@
  filter();openHash();
 
 })();
+
+/* 상단 "무료 다운로드" 선택 창: 바깥을 누르거나 Esc, 항목 선택 시 닫힘 (열기는 <details> 기본 동작) */
+(()=>{const menu=document.querySelector('.download-menu');if(!menu)return;
+document.addEventListener('click',e=>{if(menu.open&&(!menu.contains(e.target)||e.target.closest('.download-menu-panel a')))menu.open=false});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&menu.open){menu.open=false;menu.querySelector('summary').focus()}});
+})();
