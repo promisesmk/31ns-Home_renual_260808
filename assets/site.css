@@ -807,3 +807,11 @@ main .title-animate .eyebrow.eyebrow.eyebrow.title-animate-item-1{animation:titl
 .download-menu-panel a:hover,.download-menu-panel a:focus-visible{background:rgba(255,255,255,.07)}
 @media(max-width:1023px){.header-actions>.download-menu{display:none}}
 @media(min-width:1024px){.header-actions>.download-menu{grid-area:2/1;justify-self:end}.download-menu>summary{line-height:22px}}
+
+/* 2026-12-29 첫 화면 상황 카드: 무료 도구 두 개를 한 칸에 위아래 두 장으로 */
+.hero-pick-pair{display:grid;grid-template-rows:1fr 1fr;gap:8px}
+.hero-pick-half{display:grid;grid-template-columns:1fr auto;grid-template-areas:"tag go" "pain pain";align-content:center;align-items:center;gap:4px 12px;min-height:0;padding:10px 20px}
+.hero-pick-half .hero-pick-tag{grid-area:tag}
+.hero-pick-half .hero-pick-go{grid-area:go;margin:0}
+.hero-pick-half .hero-pick-pain{grid-area:pain;margin:0;font-size:17px}
+@media(max-width:767px){.hero-pick-half{padding:14px 16px}.hero-pick-half .hero-pick-pain{font-size:15px}}

@@ -276,8 +276,8 @@ def graph_for(path):
 
 # Sitemap lastmod: only where the content change date is known (YYYY-MM-DD). Pages not listed get no lastmod.
 LASTMOD = {
-    'index.html': '2026-12-28',
-    'en/index.html': '2026-12-28',
+    'index.html': '2026-12-29',
+    'en/index.html': '2026-12-29',
     '2.4ghz.html': '2026-12-06',
     'en/2.4ghz.html': '2026-12-06',
     'rf-faq/index.html': '2026-12-06',
@@ -286,10 +286,10 @@ LASTMOD = {
     'pcb-3d-builder/guide/index.html': '2026-12-28',
     'en/pcb-3d-builder/index.html': '2026-12-28',
     'en/pcb-3d-builder/guide/index.html': '2026-12-28',
-    'pcb-viewer/index.html': '2026-12-28',
-    'pcb-viewer/guide/index.html': '2026-12-28',
-    'en/pcb-viewer/index.html': '2026-12-28',
-    'en/pcb-viewer/guide/index.html': '2026-12-28',
+    'pcb-viewer/index.html': '2026-12-29',
+    'pcb-viewer/guide/index.html': '2026-12-29',
+    'en/pcb-viewer/index.html': '2026-12-29',
+    'en/pcb-viewer/guide/index.html': '2026-12-29',
     'cases/industrial-iot/index.html': '2026-10-19',
     'en/cases/industrial-iot/index.html': '2026-10-19',
     'cases/golf-grip-sensor/index.html': '2026-10-19',

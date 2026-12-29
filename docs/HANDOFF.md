@@ -292,3 +292,8 @@ Sensitive로 저장한 값은 다시 볼 수 없습니다. 로컬 검증이 필�
 ### 상단 "무료 다운로드" 선택 창 (2026-12-28)
 
 - 모든 페이지의 헤더 `.download-menu`(`<details>`)에서 PCB 3D Builder / PCB Viewer를 고른 뒤 각 `#download`로 이동. 닫기 동작은 `assets/home.js` · `assets/resources.js` 끝. 휴대폰 메뉴는 두 링크를 바로 표시. 기술 노트 헤더는 `tools/build_notes.py`에 같은 코드가 있으므로 함께 수정.
+
+## 21. PCB Viewer 그림 교체 · 무료 도구 카드 두 장 (2026-12-29)
+
+- **그림 11개**(드릴 구멍 노랑): 원본은 `promisesmk/Antigravity-Windows`의 `docs/pcb_viewer_images/web/`, 지시는 같은 저장소의 `docs/PCB_Viewer_홈페이지_그림교체.md`. 이름과 크기가 같아 HTML은 그대로.
+- **첫 화면 '지금 어디에서 막혀 있나요?'**: 무료 도구 칸을 `li.hero-pick-pair` 안에 `a.hero-pick.hero-pick-half` 두 장(PCB 3D Builder · PCB Viewer)으로. 3D 페이지는 `a.hero-pick`을 읽으므로 자동으로 7줄이 되고, 3D 쪽 `hq.css`에서 줄 간격을 줄임.
