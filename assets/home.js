@@ -184,16 +184,29 @@
   const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
   if ('IntersectionObserver' in window) {
 
-    const sections = new IntersectionObserver((entries) => {
-      for (const entry of entries) {
-        if (!entry.isIntersecting) continue;
-        document.querySelectorAll('.desktop-nav a').forEach(link => {
-          if (link.hash === '#' + entry.target.id) link.setAttribute('aria-current', 'location');
-          else link.removeAttribute('aria-current');
-        });
+    // 상단 메뉴 밑줄: 머리글 바로 아래 기준선에 걸린 구역의 메뉴를 표시.
+    // 무료 도구와 기술 자료는 한 구역 안에 있으므로, 자료 목록 · 기술 노트에서는 기술 자료를, 그 위 제목 · 도구 카드에서는 PCB Tools를 표시
+    const navLinks = [...document.querySelectorAll('.desktop-nav > a[href^="#"], .desktop-nav .nav-menu-link[href^="#"]')];
+    const navZones = navLinks.map(link => [document.querySelector(link.hash), link.hash]).filter(([zone]) => zone);
+    const toolsZone = document.getElementById('technical-resources-section');
+    const resourceList = document.getElementById('resource-list-section');
+    let navFrame = 0;
+    const markNav = () => {
+      navFrame = 0;
+      const line = Math.max(140, window.innerHeight * .2);
+      const covers = (zone) => { const r = zone.getBoundingClientRect(); return r.top <= line && r.bottom > line; };
+      const current = toolsZone && covers(toolsZone)
+        ? (resourceList && resourceList.getBoundingClientRect().top <= line ? '#resource-list-section' : '#technical-resources-section')
+        : navZones.find(([zone]) => covers(zone))?.[1];
+      for (const link of navLinks) {
+        if (link.hash === current) link.setAttribute('aria-current', 'location');
+        else link.removeAttribute('aria-current');
       }
-    }, {rootMargin:'-15% 0px -60% 0px',threshold:0});
-    document.querySelectorAll('main section').forEach(el => sections.observe(el));
+    };
+    const queueNav = () => { navFrame ||= requestAnimationFrame(markNav); };
+    window.addEventListener('scroll', queueNav, { passive: true });
+    window.addEventListener('resize', queueNav);
+    queueNav();
 
     const svgObserver = new IntersectionObserver((entries) => {
       for (const entry of entries) {

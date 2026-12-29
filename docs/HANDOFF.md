@@ -297,3 +297,12 @@ Sensitive로 저장한 값은 다시 볼 수 없습니다. 로컬 검증이 필�
 
 - **그림 11개**(드릴 구멍 노랑): 원본은 `promisesmk/Antigravity-Windows`의 `docs/pcb_viewer_images/web/`, 지시는 같은 저장소의 `docs/PCB_Viewer_홈페이지_그림교체.md`. 이름과 크기가 같아 HTML은 그대로.
 - **첫 화면 '지금 어디에서 막혀 있나요?'**: 무료 도구 칸을 `li.hero-pick-pair` 안에 `a.hero-pick.hero-pick-half` 두 장(PCB 3D Builder · PCB Viewer)으로. 3D 페이지는 `a.hero-pick`을 읽으므로 자동으로 7줄이 되고, 3D 쪽 `hq.css`에서 줄 간격을 줄임.
+
+## 22. 상단 메뉴 순서 · 도착 위치 (2026-12-29)
+
+- 홈 메뉴 순서: 인증·제품화 진단 · 기술 역량 · 개발 사례 · **PCB Tools** · **기술 자료** (한 · 영, PC · 휴대폰).
+- **PCB Tools** → `#technical-resources-section`(라벨 · 제목부터 첫 카드까지 보이게 `scroll-margin-top:-70px`). 펼침 메뉴의 두 항목은 각 카드로.
+- **기술 자료** → `#resource-list-section`(자료 목록과 기술 노트). 2.4GHz · RF Q&A · 기술 노트 페이지의 "기술 자료" 링크도 같은 곳.
+- 두 메뉴의 대상이 한 구역 안에 있어 밑줄은 `assets/home.js`의 `markNav()`가 스크롤 위치로 정함.
+- 라벨: 구역 라벨은 "무료 도구"만, "기술 자료" · "기술 노트" 라벨도 점멸(`label-blink`). 3D 4층 안내판은 `#resource-list-section`의 라벨을 읽음.
+- 주의: `tools/build_notes.py` 실행 뒤에는 반드시 `tools/seo_head.py`를 실행(기술 노트 페이지의 검색 정보가 다시 들어감).
