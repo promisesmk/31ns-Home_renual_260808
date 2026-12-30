@@ -34,13 +34,13 @@ PAGES = {
                               'PADS ASC · 거버 + 좌표 · DXF를 끌어다 놓으면 부품까지 붙은 PCB 3D STEP을 만드는 무료 Windows 프로그램. KiCad 3D 모델 자동 매칭, 케이스 높이 확인.',
                               'website', 'en/pcb-3d-builder/index.html'),
     'pcb-3d-builder/guide/index.html': ('/pcb-3d-builder/guide/', 'ko', 'PCB 3D Builder 사용 가이드 | 보드 입력부터 STEP 저장까지 — 31NS-Tech',
-                                    'PCB 3D Builder 4.0 사용 가이드: ASC · 거버 · DXF 입력, 3D 자동 채우기, 부품 확인 · 보정, 3D 자유 배치, STEP 저장과 문제 해결.',
+                                    'PCB 3D Builder 4.1 사용 가이드: ASC · 거버 · DXF 입력, 부품 3D 확인 · 보정, 온라인 STEP 찾기, 3D 자유 배치, STEP 저장과 문제 해결.',
                                     'article', 'en/pcb-3d-builder/guide/index.html'),
     'en/pcb-3d-builder/index.html': ('/en/pcb-3d-builder/', 'en', 'PCB 3D Builder | Free PCB to 3D STEP Converter (PADS ASC · Gerber · DXF) — 31NS-Tech',
                                  'Free Windows program that turns PADS ASC, Gerber + placement or DXF into a 3D STEP of the populated PCB, with KiCad 3D model matching and height checks.',
                                  'website', 'pcb-3d-builder/index.html'),
     'en/pcb-3d-builder/guide/index.html': ('/en/pcb-3d-builder/guide/', 'en', 'PCB 3D Builder User Guide | From Board Input to STEP Export — 31NS-Tech',
-                                       'Step-by-step PCB 3D Builder 4.0 guide: ASC, Gerber and DXF input, 3D auto-fill, part check and adjust, free placement, STEP export and troubleshooting.',
+                                       'Step-by-step PCB 3D Builder 4.1 guide: ASC, Gerber and DXF input, part 3D check and adjust, finding STEP files online, free placement, STEP export and troubleshooting.',
                                        'article', 'pcb-3d-builder/guide/index.html'),
     'pcb-viewer/index.html': ('/pcb-viewer/', 'ko', 'PCB Viewer | 무료 PCB 뷰어 (PADS ASC · KiCad · 거버) — 31NS-Tech',
                               'CAD 프로그램 없이 PADS ASC · KiCad · 거버 파일을 열어 PCB를 확인하는 무료 Windows 프로그램. 부품 · 넷 찾기, 층 보기, 배선 길이, 두 판 비교.',
@@ -157,7 +157,7 @@ STRUCTURED = {
         {'@type': 'WebSite', '@id': f'{SITE}/en/#website', 'url': f'{SITE}/en/', 'name': '31NS-Tech',
          'inLanguage': 'en', 'publisher': {'@id': ORG_ID}}]},
     'pcb-3d-builder/index.html': {'@context': 'https://schema.org', '@type': 'SoftwareApplication',
-                              'name': 'PCB 3D Builder', 'softwareVersion': '4.0.1',
+                              'name': 'PCB 3D Builder', 'softwareVersion': '4.1.0',
                               'applicationCategory': 'DesignApplication',
                               'operatingSystem': 'Windows 10, Windows 11 (64-bit)',
                               'screenshot': [f'{SITE}/assets/pcb3d/step4-parts-3d.webp', f'{SITE}/assets/pcb3d/step1-drop.webp', f'{SITE}/assets/pcb3d/step5-check.webp'], 'image': f'{SITE}/assets/og-pcb3d.png',
@@ -166,7 +166,7 @@ STRUCTURED = {
                               'offers': {'@type': 'Offer', 'price': '0', 'priceCurrency': 'KRW'},
                               'publisher': {'@type': 'Organization', '@id': ORG_ID, 'name': '31NS-Tech', 'url': f'{SITE}/'}},
     'en/pcb-3d-builder/index.html': {'@context': 'https://schema.org', '@type': 'SoftwareApplication',
-                                 'name': 'PCB 3D Builder', 'softwareVersion': '4.0.1',
+                                 'name': 'PCB 3D Builder', 'softwareVersion': '4.1.0',
                                  'applicationCategory': 'DesignApplication',
                                  'operatingSystem': 'Windows 10, Windows 11 (64-bit)',
                                  'screenshot': [f'{SITE}/assets/pcb3d/step4-parts-3d.webp', f'{SITE}/assets/pcb3d/step1-drop.webp', f'{SITE}/assets/pcb3d/step5-check.webp'], 'image': f'{SITE}/assets/og-pcb3d.png',
@@ -276,16 +276,16 @@ def graph_for(path):
 
 # Sitemap lastmod: only where the content change date is known (YYYY-MM-DD). Pages not listed get no lastmod.
 LASTMOD = {
-    'index.html': '2026-12-29',
-    'en/index.html': '2026-12-29',
+    'index.html': '2026-12-30',
+    'en/index.html': '2026-12-30',
     '2.4ghz.html': '2026-12-06',
     'en/2.4ghz.html': '2026-12-06',
     'rf-faq/index.html': '2026-12-06',
     'en/rf-faq/index.html': '2026-12-06',
-    'pcb-3d-builder/index.html': '2026-12-28',
-    'pcb-3d-builder/guide/index.html': '2026-12-28',
-    'en/pcb-3d-builder/index.html': '2026-12-28',
-    'en/pcb-3d-builder/guide/index.html': '2026-12-28',
+    'pcb-3d-builder/index.html': '2026-12-30',
+    'pcb-3d-builder/guide/index.html': '2026-12-30',
+    'en/pcb-3d-builder/index.html': '2026-12-30',
+    'en/pcb-3d-builder/guide/index.html': '2026-12-30',
     'pcb-viewer/index.html': '2026-12-29',
     'pcb-viewer/guide/index.html': '2026-12-29',
     'en/pcb-viewer/index.html': '2026-12-29',
@@ -329,7 +329,7 @@ BING_SITE_VERIFICATION = ''
 
 OG_ALT = {'ko': '31NS-Tech — 회로에서 제품까지', 'en': '31NS-Tech — From circuit to product'}
 # Pages with their own share image: path -> (image URL, alt by language)
-PCB_OG = (f'{SITE}/assets/og-pcb3d.png', {'ko': 'PCB 3D Builder — 부품까지 붙은 PCB 3D STEP', 'en': 'PCB 3D Builder — a 3D STEP of the populated PCB'})
+PCB_OG = (f'{SITE}/assets/og-pcb3d.png?v=410', {'ko': 'PCB 3D Builder — 부품까지 붙은 PCB 3D STEP', 'en': 'PCB 3D Builder — a 3D STEP of the populated PCB'})
 OG_PAGE = {k: PCB_OG for k in ('pcb-3d-builder/index.html', 'pcb-3d-builder/guide/index.html', 'en/pcb-3d-builder/index.html', 'en/pcb-3d-builder/guide/index.html')}
 VIEWER_OG = (f'{SITE}/assets/og-pcb-viewer.png', {'ko': 'PCB Viewer — PADS ASC · KiCad · 거버를 열어 보드 확인', 'en': 'PCB Viewer — open PADS ASC, KiCad and Gerber boards'})
 OG_PAGE |= {k: VIEWER_OG for k in ('pcb-viewer/index.html', 'pcb-viewer/guide/index.html', 'en/pcb-viewer/index.html', 'en/pcb-viewer/guide/index.html')}

@@ -306,3 +306,15 @@ Sensitive로 저장한 값은 다시 볼 수 없습니다. 로컬 검증이 필�
 - 두 메뉴의 대상이 한 구역 안에 있어 밑줄은 `assets/home.js`의 `markNav()`가 스크롤 위치로 정함.
 - 라벨: 구역 라벨은 "무료 도구"만, "기술 자료" · "기술 노트" 라벨도 점멸(`label-blink`). 3D 4층 안내판은 `#resource-list-section`의 라벨을 읽음.
 - 주의: `tools/build_notes.py` 실행 뒤에는 반드시 `tools/seo_head.py`를 실행(기술 노트 페이지의 검색 정보가 다시 들어감).
+
+## 23. PCB 3D Builder 4.1.0 반영 (2026-12-30)
+
+- 근거: `promisesmk/Antigravity-Windows`(비공개)의 `docs/PCB3D_홈페이지_4.1.0.md`. 홈 카드, 소개, 가이드와 영문판, 검색 정보를 4.1 기준으로 바꿨다.
+- **그림 · 영상 버전**: 이름이 같은 파일을 덮어썼으므로 HTML의 `assets/pcb3d/*`, `pcb3d-demo*` 주소에 `?v=410`을 붙였다. 다음에 그림을 바꾸면 이 숫자를 올린다. 링크 미리보기 그림은 `tools/seo_head.py`의 `PCB_OG`에 있다.
+- **03 주요 기능의 넓은 카드**: `.pv-use-wide`(두 칸, 글 + 그림). 카드가 3열에 꽉 차게 맞춰져 있으니 카드를 더하거나 뺄 때 줄이 비지 않는지 본다.
+- **가이드 그림 확대**: 3D Builder 가이드에도 `pcb-quickguide.js`와 `data-qg-lightbox` 창을 넣었다. 번호가 필요한 목록은 `<ol class="pv-guide-order">`를 쓴다(기본 `ol`은 번호가 숨겨진다).
+- **표기**: 예시 보드 이름은 31NS-Tech만 쓴다. Claude는 본문의 기능 설명에만 쓰고 제목 · 검색 정보 · 제품 이름에는 넣지 않으며, "Anthropic과 제휴 관계가 아닙니다"를 함께 적는다.
+- `pcb3d-demo.mp4`는 3D 페이지의 옥상 화면에도 쓰인다.
+- **보드 그림의 전원 커넥터는 2핀이 맞다** (2026-12-30 수정). 대표 그림, 링크 미리보기, 윗면 · 아랫면, 예시 영상과 포스터는 2핀 STEP으로 다시 그렸고, 보드 글자는 "31NS-Tech"만 남기고 날짜를 뺐다. 지시서 자료(`docs/pcb3d_homepage_410`)의 같은 이름 그림은 4핀이므로 다시 덮어쓰지 않는다.
+- 프로그램 화면 3장(`step4-board-top`, `step4-parts-3d`, `step6-step-save`)은 커넥터 모양과 날짜만 STEP 치수에 맞춰 고친 것이다. 윈도우에서 2핀으로 다시 캡처하면 그것으로 바꾼다.
+- 렌더링 도구는 저장소 밖 `projects/31ns-pcb3d-render-src`(Blender만 있으면 됨).

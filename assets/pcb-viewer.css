@@ -340,3 +340,20 @@
 .pv-guide-order { list-style: decimal; padding-left: 22px; }
 .pv-guide-order > li { list-style: decimal; display: list-item; padding-left: 4px; margin: 0 0 12px; }
 .pv-guide-order > li::before { content: none; }
+
+/* PCB 3D Builder 4.1: 6단계 아래 STEP 결과 두 장, 03 주요 기능의 두 칸 카드(글 + 화면 그림) */
+.qg-results { margin: 64px 0 0; }
+.qg-results-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+.qg-results-grid .qg-shot { width: 100%; }
+.qg-results figcaption { margin-top: 14px; font-size: 14px; line-height: 1.7; color: #bdbdc6; text-align: center; }
+.pv-uses .pv-use-wide { grid-column: span 2; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 24px 28px; align-items: center; }
+.pv-use-wide .pv-use-copy { display: flex; flex-direction: column; gap: 12px; }
+.pv-use-wide .qg-shot { width: 100%; }
+@media (max-width: 1023px) {
+  .pv-uses .pv-use-wide { grid-column: auto; }
+}
+@media (max-width: 767px) {
+  .qg-results { margin-top: 44px; }
+  .qg-results-grid { grid-template-columns: 1fr; gap: 14px; }
+  .pv-uses .pv-use-wide { grid-template-columns: minmax(0, 1fr); }
+}
