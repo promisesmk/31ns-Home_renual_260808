@@ -8,7 +8,7 @@
 </div>
 <div class="mobile-menu" id="mobile-menu" inert><div><nav class="shell" aria-label="모바일 메뉴"><div role="group" class="lang-switch mobile-lang" aria-label="언어 선택"><a href="./" hreflang="ko" lang="ko" aria-current="true">한국어</a><span class="lang-switch-sep" aria-hidden="true">/</span><a href="../../en/pcb-3d-builder/guide/" hreflang="en" lang="en">EN</a></div><a class="mobile-menu-link" href="../" aria-current="page">PCB 3D Builder<span aria-hidden="true">↗</span></a><p class="mobile-menu-group">무료 다운로드</p><a class="mobile-menu-link mobile-menu-sub" href="/pcb-3d-builder/#download">PCB 3D Builder<span aria-hidden="true">↓</span></a><a class="mobile-menu-link mobile-menu-sub" href="/pcb-viewer/#download">PCB Viewer<span aria-hidden="true">↓</span></a><a class="button button-light mobile-consult" href="../../#consultation-section">프로젝트 상담 ↗</a></nav></div></div>
 </header><main id="main-content" class="site-main"><section class="resource-hero"><div class="shell"><nav class="breadcrumb" aria-label="현재 위치"><a href="../../">홈</a><span aria-hidden="true">/</span><a href="../">PCB 3D Builder</a></nav><p class="eyebrow">PCB 3D Builder 사용 가이드</p><h1>PCB 3D Builder 사용 가이드<br><span>첫 파일부터 첫 STEP까지.</span></h1><p class="resource-lead">설계 파일 입력부터 부품 모델 확인 · 보정, 결과 저장 · 검토까지 순서대로 정리했습니다.</p><div class="article-meta"><span>PCB 3D Builder 4.1 사용설명서 기준</span><a href="../">← 프로그램 소개</a></div></div></section><div class="shell resource-content"><div class="article-layout"><aside class="article-toc"><p class="eyebrow">On This Page</p><nav aria-label="가이드 목차"><a href="#before">시작하기 전에</a><a href="#board">1. 설계 파일 입력</a><a href="#parts">2. 부품 모델 확인 · 보정</a><a href="#save">3. 결과 저장 · 검토</a><a href="#library">부품 라이브러리 · KiCad</a><a href="#troubleshooting">문제 해결</a></nav><a class="toc-back" href="../">← 프로그램 소개</a></aside><article class="article-body"><div>
-<p class="eyebrow pv-guide-label" data-pv-reveal>시작하기 전에</p><h2 id="before" class="pv-guide-h2" data-pv-reveal><svg class="pv-icon" aria-hidden="true" focusable="false"><use href="../../assets/pcb-icons.svg#i-list"></use></svg><span class="pv-h2-text">시작은 가볍게.<br><span>준비는 빠짐없이.</span></span></h2>
+<p class="eyebrow pv-guide-label" data-pv-reveal>시작하기 전에</p><h2 id="before" class="pv-guide-h2" data-pv-reveal><svg class="pv-icon" aria-hidden="true" focusable="false"><use href="../../assets/pcb-icons.svg#i-list"></use></svg><span class="pv-h2-text">시작은 가볍게,<br><span>준비는 빠짐없이.</span></span></h2>
 <p>PCB 3D Builder는 PCB 설계 파일로 부품까지 붙은 PCB 3D STEP을 만드는 무료 Windows 프로그램입니다. PADS ASCII(.asc) 하나로 만들 수 있고, ASC가 없으면 거버 + 좌표 파일, 또는 DXF + 좌표 파일, 또는 보드 치수로도 만들 수 있습니다. 이 가이드는 4.1 사용설명서를 바탕으로 하며, 버튼 이름은 프로그램 표기를 그대로 [ ] 안에 적었습니다.</p>
 <ul>
   <li><strong>실행 환경:</strong> Windows 10 / 11, 64비트</li>
@@ -163,7 +163,7 @@
 <h3>제조 전에 확인하세요</h3>
 <p>만들어진 3D 모델 · STEP · 보고서는 설계 검토를 돕는 참고 자료입니다. 부품 형상 · 방향 · 높이 · 보드 외형이 실제와 다를 수 있으니, 기구 설계 · 제작 · 양산에 쓰기 전에 원본 설계와 치수 · 방향을 직접 비교하세요.</p>
 
-<p class="eyebrow pv-guide-label" data-pv-reveal>부품 라이브러리 · KiCad 3D</p><h2 id="library" class="pv-guide-h2" data-pv-reveal><svg class="pv-icon" aria-hidden="true" focusable="false"><use href="../../assets/pcb-icons.svg#i-library"></use></svg><span class="pv-h2-text">한 번 채운 모델.<br><span>다음 설계에도.</span></span></h2>
+<p class="eyebrow pv-guide-label" data-pv-reveal>부품 라이브러리 · KiCad 3D</p><h2 id="library" class="pv-guide-h2" data-pv-reveal><svg class="pv-icon" aria-hidden="true" focusable="false"><use href="../../assets/pcb-icons.svg#i-library"></use></svg><span class="pv-h2-text">한 번 채운 모델,<br><span>다음 설계에도.</span></span></h2>
 <ul>
   <li><strong>팀 공유 라이브러리:</strong> 등록한 부품(정렬 정보, STEP, KiCad에서 받은 모델)은 라이브러리 폴더에 저장되어 다음 보드부터 자동으로 쓰입니다. 오른쪽 아래 <strong>[부품 라이브러리]</strong>의 <strong>[변경…]</strong>에서 NAS · 공유 폴더를 지정하면 팀이 함께 씁니다. 기본: 문서\PCB3D_Library</li>
   <li><strong>KiCad 3D 모델:</strong> PC에 KiCad가 설치돼 있으면 설치 폴더의 모델을 씁니다(인터넷 불필요). 없으면 필요한 모델만 인터넷(gitlab.com, raw.githubusercontent.com)에서 받아 라이브러리 폴더에 저장합니다.</li>
@@ -171,7 +171,7 @@
   <li><strong>속도:</strong> 처음 불러올 때 계산한 3D 형상 · 보드 표면은 %LOCALAPPDATA%\PCB3D\cache에 저장되어, 같은 보드는 다음부터 빨리 열립니다.</li>
 </ul>
 
-<p class="eyebrow pv-guide-label" data-pv-reveal>문제 해결</p><h2 id="troubleshooting" class="pv-guide-h2" data-pv-reveal><svg class="pv-icon" aria-hidden="true" focusable="false"><use href="../../assets/pcb-icons.svg#i-report"></use></svg><span class="pv-h2-text">막히는 곳에서.<br><span>바로 다음 단계로.</span></span></h2>
+<p class="eyebrow pv-guide-label" data-pv-reveal>문제 해결</p><h2 id="troubleshooting" class="pv-guide-h2" data-pv-reveal><svg class="pv-icon" aria-hidden="true" focusable="false"><use href="../../assets/pcb-icons.svg#i-report"></use></svg><span class="pv-h2-text">막히는 곳에서,<br><span>바로 다음 단계로.</span></span></h2>
 <div class="table-scroll"><table class="pv-spec"><tbody>
   <tr><th scope="row">설치 시 ‘Windows의 PC 보호’ 창</th><td>[추가 정보] → [실행]. 코드 서명이 없는 프로그램에 뜨는 정상 경고입니다. [실행] 버튼이 없거나 회사 PC에서 막히면 <a href="../#install-help">설치가 막힐 때</a>를 보세요.</td></tr>
   <tr><th scope="row">보드 모양이 다르고 부품이 보드 밖에 뜸</th><td>ASC에 보드 외곽선이 없는 경우입니다. 그림 선으로 추정 외곽을 만듭니다. 추정이 틀리면 위 <a href="#board">1. 설계 파일 입력</a>의 PADS 수정 방법을 따르거나 외형 기준을 [직접 입력]으로 바꾸세요.</td></tr>
