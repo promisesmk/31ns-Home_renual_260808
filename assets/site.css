@@ -818,3 +818,7 @@ main .title-animate .eyebrow.eyebrow.eyebrow.title-animate-item-1{animation:titl
 .hero-pick-half .hero-pick-go{grid-area:go;margin:0}
 .hero-pick-half .hero-pick-pain{grid-area:pain;margin:0;font-size:17px}
 @media(max-width:767px){.hero-pick-half{padding:14px 16px}.hero-pick-half .hero-pick-pain{font-size:15px}}
+/* 2026-12-30 도구 카드 이름(PCB 3D Builder · PCB Viewer): 고유 색 + 디밍. 속도와 박자는 '기술 자료' 라벨(label-blink)과 같게. 가장 어두울 때도 읽히게 45%까지만 */
+main .tool-card h3{color:#6fd3d3}
+@keyframes name-dim{0%,45%,100%{color:#6fd3d3}72%{color:color-mix(in srgb,#6fd3d3 45%,transparent)}}
+@media(prefers-reduced-motion:no-preference){main .tool-card h3{animation:name-dim 1.8s ease-in-out infinite}}
