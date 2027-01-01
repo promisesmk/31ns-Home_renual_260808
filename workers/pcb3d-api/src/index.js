@@ -130,7 +130,8 @@ function backLink(env, lang, product) {
 
 const FAKE_RELEASES = {
   pcb3d: {
-    tag: 'v0.0-dev', name: 'PCB 3D Builder (로컬 시험)', publishedAt: '2026-01-01T00:00:00Z',
+    // 먼 미래 날짜: 시험 중에 동의한 계정이 '나오기 전에 동의한 사람'이 되어 안내 대상에 들어감(viewer는 그 반대)
+    tag: 'v0.0-dev', name: 'PCB 3D Builder (로컬 시험)', publishedAt: '2099-01-01T00:00:00Z',
     installer: { name: 'PCB3D_Builder_Setup_DEV.txt', size: 64, apiUrl: 'fake:installer' },
     manual: { name: 'PCB3D_Builder_Manual_DEV.txt', size: 48, apiUrl: 'fake:manual' }
   },
@@ -776,11 +777,20 @@ function defaultNotes(release) {
   return { ko: text, en: /[\uac00-\ud7a3]/.test(text) ? '' : text };
 }
 
-// Sends the notice for `release` to every subscriber. The caller must have claimed the tag in `notices`.
+// Who gets the notice for `release`: people who opted in before it was published. Anyone who opted in later
+// did so while downloading this very version, so "a new version is out" would be wrong for them.
+// The audience can therefore only shrink after the release (unsubscribes), never grow.
+async function noticeAudience(env, product, release) {
+  const { results } = await env.DB.prepare('select email, lang from update_subscribers where product = ?1 and created_at < ?2')
+    .bind(product.id, Date.parse(release.publishedAt) || 0).all();
+  return results;
+}
+
+// Sends the notice for `release` to its audience. The caller must have claimed the tag in `notices`.
 // Records the result; if nothing went out the claim is released so it can be tried again.
 async function deliverNotice(env, origin, product, release, notes) {
-  const { results } = await env.DB.prepare('select email, lang from update_subscribers where product = ?1').bind(product.id).all();
-  const mails = await Promise.all(results.map(async (r) => {
+  const audience = await noticeAudience(env, product, release);
+  const mails = await Promise.all(audience.map(async (r) => {
     const unsub = `${await unsubscribeUrl(env, origin, product, r.email)}&l=${r.lang}`;
     const mail = noticeMail(env, product, release, r.lang === 'en' ? notes.en : notes.ko, r.lang, unsub);
     return { from: env.MAIL_FROM, to: [r.email], reply_to: env.ADMIN_EMAIL, subject: mail.subject, html: mail.html,
@@ -801,18 +811,19 @@ const sendDay = (env, ms) => new Date(ms + noticeDelay(env) + 4 * 60 * 60 * 1000
 // Daily (cron): announce a new release to subscribers with a one-day grace period.
 // 1st run after the release: record it and mail the operator a preview with a cancel link.
 // A later run, NOTICE_DELAY_HOURS after that: send, unless cancelled or already sent by hand.
+// No audience means no plan and no mail, so nothing ever goes out without a preview first.
 async function autoNotice(env, product) {
   const release = await latestRelease(env, product);
   if (!release || !env.ADMIN_SECRET) return;
   const tag = scoped(product, release.tag);
   if (await env.DB.prepare('select 1 from notices where tag = ?1').bind(tag).first()) return;
   const plan = await env.DB.prepare('select * from notice_plans where tag = ?1').bind(tag).first();
-  const subs = (await env.DB.prepare('select count(*) as n from update_subscribers where product = ?1').bind(product.id).first())?.n || 0;
+  const subs = (await noticeAudience(env, product, release)).length;
+  if (!subs) return;
   const notes = defaultNotes(release);
 
   if (!plan) {
     await env.DB.prepare('insert into notice_plans (tag, detected_at) values (?1, ?2) on conflict(tag) do nothing').bind(tag, now()).run();
-    if (!subs) return; // nobody to tell; checked again on the next run
     const cancel = `${workerOrigin(env)}/admin/cancel-notice?p=${product.id}&tag=${encodeURIComponent(release.tag)}&t=${await hmac(env.ADMIN_SECRET, `cancel:${tag}`)}`;
     const sample = noticeMail(env, product, release, notes.ko, 'ko', '#');
     const html = `<div style="font-family:system-ui,sans-serif;line-height:1.7;color:#1d1d1f;max-width:600px">
@@ -821,10 +832,13 @@ async function autoNotice(env, product) {
 &nbsp;<a href="${workerOrigin(env)}/admin/notify?p=${product.id}" style="color:#0b5cad">문구를 고쳐 지금 보내기</a></p>
 <p style="color:#777;font-size:13px">아래는 받는 분께 갈 메일입니다(한국어). 영어 수신자에게는 ${notes.en ? '같은 바뀐 점이' : '바뀐 점 없이 새 버전 소식과 다운로드 링크만'} 갑니다.</p>
 <div style="border:1px solid #ddd;border-radius:10px;padding:16px">${sample.html}</div></div>`;
-    await sendMail(env, { to: env.ADMIN_EMAIL, subject: `[${product.name}] ${release.name} 안내 메일 자동 발송 예정 (${subs}명)`, html });
+    const previewed = await sendMail(env, { to: env.ADMIN_EMAIL, subject: `[${product.name}] ${release.name} 안내 메일 자동 발송 예정 (${subs}명)`, html })
+      .catch((e) => { console.log(`[notice preview failed] ${e}`); return false; });
+    // The operator has not seen the preview: forget the plan so the next run starts over instead of sending.
+    if (!previewed && env.RESEND_API_KEY) await env.DB.prepare('delete from notice_plans where tag = ?1 and cancelled_at is null').bind(tag).run();
     return;
   }
-  if (plan.cancelled_at || now() - plan.detected_at < noticeDelay(env) || !subs) return;
+  if (plan.cancelled_at || now() - plan.detected_at < noticeDelay(env)) return;
   const claimed = await env.DB.prepare('insert into notices (tag, sent_at, recipients, failed) values (?1, ?2, 0, 0) on conflict(tag) do nothing').bind(tag, now()).run();
   if (claimed.meta.changes) await deliverNotice(env, workerOrigin(env), product, release, notes);
 }
@@ -854,7 +868,7 @@ async function handleNotify(request, env) {
   const tag = release.tag;
   const key = scoped(product, tag);
   const formToken = await hmac(env.ADMIN_SECRET, `notify:${key}`);
-  const counts = await env.DB.prepare("select count(*) as n, sum(lang = 'en') as en from update_subscribers where product = ?1").bind(product.id).first();
+  const counts = await env.DB.prepare('select count(*) as n from update_subscribers where product = ?1').bind(product.id).first();
   const sent = await env.DB.prepare('select * from notices where tag = ?1').bind(key).first();
   const when = (ms) => new Date(ms).toLocaleString('ko-KR', { timeZone: 'Asia/Seoul' });
   let notice = '';
@@ -885,23 +899,28 @@ async function handleNotify(request, env) {
   const after = await env.DB.prepare('select * from notices where tag = ?1').bind(key).first();
   const history = (await env.DB.prepare("select * from notices where (tag like 'viewer:%') = ?1 order by sent_at desc limit 20").bind(product.id === 'viewer' ? 1 : 0).all()).results
     .map((n) => `<tr><td>${esc(n.tag.replace(/^viewer:/, ''))}</td><td>${when(n.sent_at)}</td><td>${n.recipients}${n.failed ? ` · 실패 ${n.failed}` : ''}</td></tr>`).join('');
-  const total = counts?.n || 0;
+  const consented = counts?.n || 0;
+  const audience = await noticeAudience(env, product, release);
+  const total = audience.length;
   const defaults = defaultNotes(release);
   const plan = await env.DB.prepare('select * from notice_plans where tag = ?1').bind(key).first();
   const auto = after ? '' : plan?.cancelled_at
     ? `<p class="box">자동 발송: <b>취소됨</b> (${kst(plan.cancelled_at)}). 보내려면 아래에서 직접 보내 주세요.</p>`
+    : !total
+      ? `<p class="box">자동 발송: <b>없음</b>. 이 버전이 나오기 전에 동의한 분이 없습니다.</p>`
     : plan
-      ? `<p class="box">자동 발송: <b>${sendDay(env, plan.detected_at)} 새벽 3시쯤</b> 릴리스 설명 그대로 나갑니다(동의자가 있을 때). 지금 보내도 되고, 미리보기 메일의 [자동 발송하지 않기]로 멈출 수 있습니다.</p>`
+      ? `<p class="box">자동 발송: <b>${sendDay(env, plan.detected_at)} 새벽 3시쯤</b> 릴리스 설명 그대로 나갑니다. 지금 보내도 되고, 미리보기 메일의 [자동 발송하지 않기]로 멈출 수 있습니다.</p>`
       : '<p class="box">자동 발송: 다음 새벽 3시 점검 때 새 버전을 확인하고 관리자에게 미리보기 메일을 보낸 뒤, 그다음 날 새벽 3시에 자동으로 보냅니다.</p>';
   const form = after
     ? `<p class="box">${esc(tag)} 안내는 ${when(after.sent_at)}에 보냈습니다. 다음 버전이 올라오면 이 화면에서 다시 보낼 수 있습니다.</p>`
     : `<form method="post"><input type="hidden" name="token" value="${formToken}"><input type="hidden" name="tag" value="${esc(tag)}">
 <label>바뀐 점 (한국어 수신자) · 릴리스 설명에서 가져왔습니다. 고쳐서 보낼 수 있습니다.</label><textarea name="notes_ko" maxlength="3000">${esc(defaults.ko)}</textarea>
-<label>바뀐 점 (영어 수신자 ${counts?.en || 0}명) · 비워 두면 바뀐 점 없이 새 버전 소식과 다운로드 링크만 갑니다.</label><textarea name="notes_en" maxlength="3000">${esc(defaults.en)}</textarea>
+<label>바뀐 점 (영어 수신자 ${audience.filter((r) => r.lang === 'en').length}명) · 비워 두면 바뀐 점 없이 새 버전 소식과 다운로드 링크만 갑니다.</label><textarea name="notes_en" maxlength="3000">${esc(defaults.en)}</textarea>
 <p class="muted">메일에는 다운로드 페이지 · 사용 가이드 링크와 수신 거부 링크가 함께 들어갑니다. 같은 버전은 한 번만 보낼 수 있습니다.</p>
 <button ${total ? '' : 'disabled'}>${esc(release.name)} 안내 메일 보내기 (${total}명)</button></form>`;
   return page(200, `${product.name} 새 버전 안내 메일`,
-    `${notice}<p>최신 릴리스: <b>${esc(release.name)}</b> (${esc(tag)}) · 알림 받기 동의: <b>${total}명</b></p>${auto}${form}
+    `${notice}<p>최신 릴리스: <b>${esc(release.name)}</b> (${esc(tag)}) · 알림 받기 동의: <b>${consented}명</b> · 이 버전 안내 대상: <b>${total}명</b></p>
+<p class="muted">안내 대상은 이 버전이 나오기 전에 동의한 분입니다. 나온 뒤에 동의한 분은 이미 이 버전을 받은 분이라 빠지고, 다음 버전부터 안내를 받습니다.</p>${auto}${form}
 <h2>보낸 기록</h2><table><tr><th>버전</th><th>보낸 시각</th><th>받은 사람</th></tr>${history || '<tr><td colspan="3" class="muted">아직 없습니다</td></tr>'}</table>
 <p><a href="/admin">← 신청 · 문의 목록</a></p>`);
 }
